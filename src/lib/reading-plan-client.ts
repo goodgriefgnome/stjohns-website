@@ -262,7 +262,17 @@ export function initReadingPlan(root: HTMLElement): void {
       syncPopover(); return;
     }
     const calBtn = t.closest<HTMLButtonElement>('[data-cal-idx]');
-    if (calBtn) { state.calMonthIdx = Number(calBtn.dataset.calIdx); syncPopover(); return; }
+    if (calBtn) {
+      const wasPrev = calBtn.getAttribute('aria-label')?.startsWith('Previous');
+      const hadFocus = document.activeElement === calBtn;
+      state.calMonthIdx = Math.max(0, Math.min(months.length - 1, Number(calBtn.dataset.calIdx)));
+      syncPopover();
+      if (hadFocus) {
+        const btns = popEl.querySelectorAll<HTMLButtonElement>('[data-cal-idx]');
+        (popEl.querySelector<HTMLButtonElement>(`[aria-label^="${wasPrev ? 'Previous' : 'Next'} month,"]`) ?? btns[0])?.focus();
+      }
+      return;
+    }
 
     const viewBtn = t.closest<HTMLButtonElement>('[data-view-day]');
     if (viewBtn?.dataset.viewDay) {
@@ -291,8 +301,9 @@ export function initReadingPlan(root: HTMLElement): void {
     }
   });
 
+  const headRow = q('[data-head-row]');
   document.addEventListener('click', e => {
-    if (state.popoverOpen && e.target instanceof Node && !q('[data-head-row]').contains(e.target)) {
+    if (state.popoverOpen && !e.composedPath().includes(headRow)) {
       state.popoverOpen = false; syncPopover();
     }
   });
