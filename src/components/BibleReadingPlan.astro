@@ -1,0 +1,229 @@
+---
+import { faBookmark } from '@fortawesome/free-solid-svg-icons';
+import { TRANSLATION_CODES } from '../lib/bible-text';
+import { readingPlan, todayDayNumber } from '../lib/reading-plan.mjs';
+
+const [w, h, , , d] = faBookmark.icon;
+const bookmarkPath = Array.isArray(d) ? d[0] : d;
+const buildTodayDay = todayDayNumber();
+
+const noscriptMonths: { label: string; entries: typeof readingPlan }[] = [];
+for (const entry of readingPlan) {
+  const label = entry.day <= 2 ? 'November (29–30)' : entry.mmdd.startsWith('11-') ? 'November (1–28)' : entry.dateLabel.split(' ')[1];
+  const last = noscriptMonths.at(-1);
+  if (last?.label === label) last.entries.push(entry);
+  else noscriptMonths.push({ label, entries: [entry] });
+}
+---
+<div class="reading-plan" data-reading-plan>
+  <div class="rp-setup" data-setup>
+    <h2>Richard’s Bible Reading Plan</h2>
+    <p class="rp-lead">Your settings and progress are stored on this browser.</p>
+
+    <div class="rp-group">
+      <p class="label rp-group-label">How would you like to read?</p>
+      <div class="rp-cards" role="group" aria-label="How would you like to read?">
+        <button type="button" class="rp-card" data-setup-mode="bookmark" aria-pressed="true">
+          <span class="rp-card-title"><span class="icon" aria-hidden="true"><svg viewBox={`0 0 ${w} ${h}`} focusable="false"><path d={bookmarkPath} /></svg></span> At my own pace</span>
+          <span class="rp-card-desc">Numbered by day, keeping your place as you go.</span>
+        </button>
+        <button type="button" class="rp-card" data-setup-mode="today" aria-pressed="false">
+          <span class="rp-card-title">Today’s reading</span>
+          <span class="rp-card-desc">Follows the calendar day by day.</span>
+        </button>
+      </div>
+
+      <div class="rp-subpanel" data-subpanel>
+        <p class="label">Start from</p>
+        <div class="rp-radios">
+          <label class="rp-radio" data-keep-wrap hidden><input type="radio" name="rp-start" value="keep" /><span data-keep-text></span></label>
+          <label class="rp-radio"><input type="radio" name="rp-start" value="day1" checked /><span>Day 1</span></label>
+          <label class="rp-radio"><input type="radio" name="rp-start" value="today" /><span data-today-text>Today’s reading (Day {buildTodayDay})</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="rp-group">
+      <p class="label rp-group-label">Version</p>
+      <div class="rp-cards" role="group" aria-label="Version">
+        <button type="button" class="rp-card" data-setup-ver="A" aria-pressed="true">
+          <span class="rp-card-title">Version A</span>
+          <span class="rp-card-desc">Four readings/five chapters per day, and gets through the whole Old Testament, the Psalms twice, the New Testament twice, and the Gospels four times each.</span>
+        </button>
+        <button type="button" class="rp-card" data-setup-ver="B" aria-pressed="false">
+          <span class="rp-card-title">Version B</span>
+          <span class="rp-card-desc">Three readings per day. You’ll read the first half of the Old Testament, the Psalms twice this year, and the New Testament through once.</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="rp-setup-actions">
+      <button type="button" class="action action-filled" data-save-setup>Start reading →</button>
+      <button type="button" class="quiet-link rp-btn-link" data-cancel-setup hidden>Cancel</button>
+    </div>
+  </div>
+
+  <div class="rp-reader" data-reader hidden>
+    <div class="rp-meta-row">
+      <p class="label rp-weekday" data-weekday hidden></p>
+      <div class="rp-meta-right">
+        <span data-ver-label>Version A</span>
+        <span aria-hidden="true">·</span>
+        <span class="rp-trans-wrap">
+          <select class="quiet-link rp-trans-select" aria-label="Bible translation" data-trans-select>
+            {TRANSLATION_CODES.map(code => <option value={code}>{code}</option>)}
+          </select>
+          <span class="rp-trans-caret" aria-hidden="true">▾</span>
+        </span>
+        <span aria-hidden="true">·</span>
+        <button type="button" class="quiet-link rp-btn-link" data-open-settings>Settings</button>
+      </div>
+    </div>
+
+    <div class="rp-head-row" data-head-row>
+      <h2 class="rp-day-heading">
+        <button type="button" class="rp-trigger" data-toggle-pop aria-expanded="false">
+          <span data-heading-label>Day 1</span>
+          <span class="rp-caret" aria-hidden="true">▾</span>
+        </button>
+      </h2>
+      <div class="rp-arrows">
+        <button type="button" data-prev-btn aria-label="Previous">‹</button>
+        <button type="button" data-next-btn aria-label="Next">›</button>
+      </div>
+      <div class="rp-popover" data-popover hidden></div>
+    </div>
+
+    <div class="rp-notice" data-notice hidden></div>
+    <nav class="rp-toc" aria-label="Passages" data-toc></nav>
+    <div class="rp-passages" data-passages></div>
+    <div class="rp-foot" data-foot></div>
+    <p class="rp-attribution" data-attribution></p>
+  </div>
+</div>
+
+<noscript>
+  <style>.reading-plan { display: none; }</style>
+  <div class="rp-noscript">
+    <h2>Richard’s Bible Reading Plan</h2>
+    <p><strong>Version A:</strong> Four readings/five chapters per day, and gets through the whole Old Testament, the Psalms twice, the New Testament twice, and the Gospels four times each.</p>
+    <p><strong>Version B:</strong> Three readings per day. You’ll read the first half of the Old Testament, the Psalms twice this year, and the New Testament through once.</p>
+    <div class="accordion">
+      {noscriptMonths.map(group => (
+        <details>
+          <summary>{group.label}</summary>
+          <ul class="rp-ns-list" role="list">
+            {group.entries.map(e => (
+              <li class="rp-ns-row">
+                <strong>Day {e.day} ({e.dateLabel})</strong>
+                <span>Version A: {e.A.join(' · ')}</span>
+                <span>Version B: {e.B.join(' · ')}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+    </div>
+  </div>
+</noscript>
+
+<script>
+  import { initReadingPlan } from '../lib/reading-plan-client';
+  for (const root of document.querySelectorAll<HTMLElement>('[data-reading-plan]')) initReadingPlan(root);
+</script>
+
+<style is:global>
+  .reading-plan {
+    --calendar-width: 17rem;
+    /* Width of the 3-digit day number input (1–365). */
+    --day-input-width: 5.5rem;
+    --cell: var(--space-xl);
+    --cell-gap: var(--space-3xs);
+  }
+  .reading-plan button.action { margin: 0; border: 0; font-family: inherit; cursor: pointer; }
+  .rp-btn-link { background: transparent; border: 0; padding: 0; font: inherit; color: inherit; text-decoration-line: underline; text-underline-offset: var(--underline-offset); cursor: pointer; }
+
+  /* Setup / Settings */
+  .rp-lead { color: var(--text-muted); margin: 0 0 var(--space-xl); }
+  .rp-group { margin-bottom: var(--space-xl); }
+  .rp-group-label { margin: 0 0 var(--space-2xs); }
+  .rp-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
+  @container style(--section-size: wide) { .rp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .rp-card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3xs); padding: var(--space-md); background: var(--paper); border: var(--line-thin) solid var(--border-subtle); color: var(--text-default); font: inherit; text-align: left; cursor: pointer; }
+  .rp-card:hover { background: var(--mist); }
+  .rp-card[aria-pressed='true'] { background: var(--mist); border-color: var(--text-default); box-shadow: inset 0 0 0 var(--line-thin) var(--text-default); }
+  .rp-card-title { display: inline-flex; align-items: center; gap: var(--space-2xs); font-size: var(--font-button); font-weight: var(--weight-strong); color: var(--text-default); }
+  .rp-card-desc { font-size: var(--font-label); color: var(--text-muted); line-height: 1.5; }
+  .rp-subpanel { margin-top: var(--space-sm); padding: var(--space-md); background: var(--mist); border-left: var(--line-thick) solid var(--accent); }
+  .rp-subpanel > .label { margin: 0; }
+  .rp-radios { display: grid; gap: var(--space-2xs); margin-top: var(--space-2xs); }
+  .rp-radio { display: flex; align-items: baseline; gap: var(--space-2xs); font-size: var(--font-small); color: var(--text-default); cursor: pointer; }
+  .rp-radio input { accent-color: var(--text-default); }
+  .rp-setup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
+
+  /* Reader header, controls & popover */
+  .rp-meta-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2xs); margin-bottom: var(--space-3xs); }
+  .rp-weekday { margin: 0; }
+  .rp-meta-right { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs); margin-left: auto; font-size: var(--font-label); color: var(--text-muted); }
+  .rp-trans-wrap { position: relative; display: inline-flex; align-items: baseline; }
+  .rp-trans-select { appearance: none; -webkit-appearance: none; field-sizing: content; background: transparent; border: 0; padding: 0 calc(var(--space-2xs) + var(--space-3xs)) 0 0; margin: 0; font: inherit; font-size: var(--font-label); color: inherit; text-decoration-line: underline; text-underline-offset: var(--underline-offset); cursor: pointer; }
+  .rp-trans-caret { position: absolute; right: 0; top: 50%; transform: translateY(-50%); pointer-events: none; }
+  .rp-meta-right .rp-btn-link:hover, .rp-trans-select:hover, .rp-pop-foot .rp-btn-link:hover, .rp-notice .rp-btn-link:hover, .rp-foot .rp-btn-link:hover { color: var(--text-default); }
+
+  .rp-head-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
+  .rp-day-heading { margin: 0; }
+  .rp-trigger { display: inline-flex; align-items: center; gap: var(--space-2xs); background: transparent; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .rp-caret { font-size: var(--font-body); color: var(--text-muted); line-height: 1; transition: transform var(--pressed-time) var(--ease-live); }
+  @media (prefers-reduced-motion: reduce) { .rp-caret { transition: none; } }
+  .rp-trigger[aria-expanded='true'] .rp-caret { transform: rotate(180deg); }
+  .rp-arrows { display: inline-flex; align-items: center; gap: var(--space-3xs); }
+  .rp-arrows button { display: grid; place-items: center; min-width: var(--tap-target); min-height: var(--tap-target); padding: 0; background: transparent; border: 0; color: var(--text-default); font-family: inherit; font-size: var(--font-h3); line-height: 1; cursor: pointer; }
+  .rp-arrows button:disabled { opacity: .3; cursor: default; }
+
+  .rp-popover { position: absolute; top: calc(100% + var(--space-2xs)); left: 0; right: 0; z-index: 20; padding: var(--space-md); background: var(--paper); border: var(--line-thin) solid var(--border-subtle); box-shadow: var(--mini-player-shadow); }
+  @container style(--section-size: wide) { .rp-popover { right: auto; width: var(--calendar-width); } }
+  .rp-pop-label { margin: 0 0 var(--space-2xs); }
+  .rp-day-form { display: flex; align-items: center; gap: var(--space-2xs); }
+  .rp-day-input { width: var(--day-input-width); padding: var(--space-3xs) var(--space-2xs); border: var(--line-thin) solid var(--border-subtle); background: var(--paper); color: var(--text-default); font: inherit; font-size: var(--font-small); }
+  .rp-day-go { padding: var(--space-3xs) var(--space-sm); border: var(--line-thin) solid var(--text-default); background: var(--text-default); color: var(--paper); font: inherit; font-size: var(--font-label); font-weight: var(--weight-button); cursor: pointer; }
+  .rp-pop-foot { margin-top: var(--space-2xs); padding-top: var(--space-2xs); border-top: var(--line-thin) solid var(--border-subtle); display: flex; justify-content: flex-end; font-size: var(--font-label); color: var(--text-muted); }
+
+  /* Mini calendar (mirrors EventsPage.astro) */
+  .rp-cal-head { display: flex; justify-content: space-between; align-items: center; height: var(--cell); margin-bottom: var(--space-2xs); }
+  .rp-cal-head p { margin: 0; font-size: var(--font-small); font-weight: var(--weight-strong); }
+  .rp-cal-head button { display: grid; place-items: center; min-width: var(--tap-target); height: var(--cell); padding: 0; background: transparent; border: 0; color: var(--text-default); font-family: inherit; font-size: var(--font-h3); line-height: 1; cursor: pointer; }
+  .rp-cal-head button:disabled { opacity: .35; cursor: default; }
+  .rp-cal-weekdays, .rp-cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: var(--font-label); }
+  .rp-cal-weekdays { height: var(--space-lg); font-weight: var(--weight-label); color: var(--text-muted); }
+  .rp-cal-days { grid-auto-rows: var(--cell); row-gap: var(--cell-gap); margin: 0; padding: 0; list-style: none; }
+  .rp-cal-day { display: grid; place-items: center; width: var(--cell); height: var(--cell); margin-inline: auto; padding: 0; border: 0; border-radius: var(--radius-round); background: transparent; color: var(--text-default); font: inherit; cursor: pointer; }
+  .rp-cal-day:hover:not(:disabled):not(.is-selected) { background: color-mix(in srgb, currentColor 12%, transparent); }
+  .rp-cal-day:disabled { opacity: .3; cursor: default; }
+  .rp-cal-day.is-today { box-shadow: inset 0 0 0 var(--line-thin) currentColor; font-weight: var(--weight-strong); }
+  .rp-cal-day.is-selected { background: var(--text-default); color: var(--paper); font-weight: var(--weight-strong); }
+
+  /* Passages & footer */
+  .rp-notice { margin-top: var(--space-2xs); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs); font-size: var(--font-label); color: var(--text-muted); }
+  .rp-toc { margin: var(--space-lg) 0 var(--space-xl); padding: var(--space-sm) 0; border-top: var(--line-thin) solid var(--border-subtle); border-bottom: var(--line-thin) solid var(--border-subtle); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-lg); }
+  .rp-toc a { font-size: var(--font-small); font-weight: var(--weight-label); text-decoration: none; }
+  .rp-toc a:hover { text-decoration: underline; }
+  .rp-passage { padding: var(--space-xl) 0; border-bottom: var(--line-thin) solid var(--border-subtle); }
+  .rp-passage:first-child { padding-top: 0; }
+  .rp-passage > h3 { margin: 0 0 var(--space-md); }
+  .passage-body { font-size: var(--font-body); line-height: 1.75; }
+  [data-slot='yv-bible-renderer'] { --yv-reader-font-family: inherit; --yv-reader-font-size: var(--font-body); --yv-reader-line-height: 1.6; --yv-reader-max-width: var(--reading-width); }
+  .rp-bsb-text h4 { margin: 0 0 var(--space-2xs); font-size: var(--font-small); font-weight: var(--weight-label); color: var(--text-muted); }
+  .rp-bsb-text p { margin: 0 0 var(--space-sm); }
+  .rp-bsb-text p:last-child, .rp-poetry:last-child { margin-bottom: 0; }
+  .rp-poetry { padding-left: var(--space-md); margin-bottom: var(--space-sm); }
+  .rp-poem-line { display: block; }
+  .rp-poem-indent { padding-left: var(--space-md); }
+  .rp-verse-num { font-weight: var(--weight-label); color: var(--text-muted); margin-right: var(--space-3xs); font-variant-numeric: tabular-nums; }
+  .rp-loading, .rp-fallback { margin: 0; font-size: var(--font-small); color: var(--text-muted); }
+  .rp-foot { margin-top: var(--space-xl); padding-top: var(--space-lg); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); }
+  .rp-foot .rp-btn-link { font-size: var(--font-small); color: var(--text-muted); }
+  .rp-attribution { margin: var(--space-lg) 0 0; font-size: var(--font-label); color: var(--text-muted); line-height: 1.5; }
+  .rp-ns-list { margin: 0; display: grid; gap: var(--space-2xs); }
+  .rp-ns-row { display: grid; gap: var(--space-3xs); padding-block: var(--space-2xs); border-top: var(--line-thin) solid var(--border-subtle); font-size: var(--font-small); }
+  .reading-plan [hidden] { display: none; }
+</style>
