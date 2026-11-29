@@ -16,7 +16,7 @@
 .archive-search-box {
   display: flex; align-items: center; gap: var(--space-2xs); min-height: var(--tap-target);
   padding: var(--space-3xs) var(--space-2xs) var(--space-3xs) var(--space-sm);
-  border: var(--line-thin) solid var(--border-subtle); border-radius: 0; background: var(--paper); cursor: text;
+  border: var(--line-thin) solid var(--border-subtle); border-radius: 0; background: var(--field-bg); cursor: text;
 }
 /* Focus: the border takes the ring colour and gets a line thicker inside, matching base.css text fields. */
 .archive-search-box:focus-within { border-color: var(--focus-ring); box-shadow: inset 0 0 0 var(--line-thin) var(--focus-ring); }
@@ -36,7 +36,7 @@
 input.archive-search-input:focus, input.archive-search-input:focus-visible { outline: none; border-color: transparent; box-shadow: none; }
 .archive-search-input::placeholder { color: var(--text-muted); }
 
-/* Square hairline pills shared by active chips (tinted with the accent) and suggestion options (paper). */
+/* Square hairline pills shared by active chips (tinted with the accent) and suggestion options (field background). */
 .archive-chip, .archive-ac-option {
   display: inline-flex; align-items: center; gap: var(--space-2xs); padding: var(--space-3xs) var(--space-2xs);
   border: var(--line-thin) solid var(--border-subtle); border-radius: 0; color: var(--text-default);
@@ -44,7 +44,7 @@ input.archive-search-input:focus, input.archive-search-input:focus-visible { out
 }
 .archive-chip {
   --chip-tint: 20%;
-  max-width: 100%; background: color-mix(in srgb, var(--accent) var(--chip-tint), var(--paper)); border-color: var(--accent);
+  max-width: 100%; background: color-mix(in srgb, var(--accent) var(--chip-tint), var(--field-bg)); border-color: var(--accent);
 }
 .archive-chip-val { font-weight: var(--weight-regular); }
 .archive-chip-remove, .archive-clear-btn {
@@ -62,10 +62,10 @@ input.archive-search-input:focus, input.archive-search-input:focus-visible { out
   display: flex; flex-wrap: nowrap; gap: var(--space-2xs); overflow: hidden;
   block-size: var(--strip-height); margin: var(--space-2xs) 0 var(--space-md);
 }
-.archive-ac-option { flex: none; background: var(--paper); white-space: nowrap; cursor: pointer; }
-.archive-ac-option:hover { background: var(--paper); border-color: var(--text-muted); }
+.archive-ac-option { flex: none; background: var(--field-bg); white-space: nowrap; cursor: pointer; }
+.archive-ac-option:hover { background: var(--field-bg); border-color: var(--text-muted); }
 /* The highlighted suggestion: a navy outline (border plus an inset line, so the size doesn't change). */
-.archive-ac-option[aria-selected="true"] { background: var(--paper); border-color: var(--text-default); box-shadow: inset 0 0 0 var(--line-thin) var(--text-default); }
+.archive-ac-option[aria-selected="true"] { background: var(--field-bg); border-color: var(--text-default); box-shadow: inset 0 0 0 var(--line-thin) var(--text-default); }
 /* Pressed feedback, matching base.css. */
 .archive-ac-option:active, .archive-chip-remove:active, .archive-clear-btn:active { opacity: var(--pressed-opacity); }
 .archive-ac-option mark { background: transparent; color: inherit; font-weight: var(--weight-label); }

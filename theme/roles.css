@@ -22,6 +22,8 @@
   --focus-strength: 60%;
   /* Outline shown around whatever has keyboard focus. Outside a palette section: navy blended into white. Each palette section works out its own (below). */
   --focus-ring: color-mix(in srgb, var(--focus-base, var(--text-default)) var(--focus-strength), var(--paper));
+  /* Background of text fields and things drawn inside them (suggestions, chips). */
+  --field-bg: var(--paper);
   /* Faint darkening when you hover over a menu item. */
   --hover-tint: var(--black-5);
   /* Dark see-through layer over photos, so white text stays readable. */
