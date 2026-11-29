@@ -98,8 +98,6 @@ const dayToEntry = new Map(readingPlan.map(entry => [entry.day, entry]));
 
 const sydneyIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney' });
 const weekdayFmt = new Intl.DateTimeFormat('en-AU', { weekday: 'long', timeZone: 'UTC' });
-const monthLabelFmt = new Intl.DateTimeFormat('en-AU', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-const pad2 = n => String(n).padStart(2, '0');
 
 /** Current YYYY-MM-DD in Australia/Sydney. */
 export function sydneyDateIso(now = new Date()) {
@@ -143,36 +141,6 @@ export function entryMonthKey(day, startYear) {
 export function entryWeekday(day, now = new Date()) {
   const iso = entryIsoDate(day, cycleStartYear(now));
   return weekdayFmt.format(new Date(`${iso}T00:00:00Z`));
-}
-
-/**
- * Builds the 13 chronological calendar month sheets for the plan cycle containing `now`:
- * YYYY-11 (days 29–30 active), YYYY-12, YYYY+1-01 … YYYY+1-11 (days 1–28 active).
- */
-export function buildCycleMonths(now = new Date()) {
-  const startYear = cycleStartYear(now);
-  const isoToPlanDay = new Map(readingPlan.map(e => [entryIsoDate(e.day, startYear), e.day]));
-
-  return Array.from({ length: 13 }, (_, offset) => {
-    const first = new Date(Date.UTC(startYear, 10 + offset, 1));
-    const count = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
-    const key = first.toISOString().slice(0, 7);
-    const startDow = first.getUTCDay();
-    const days = Array.from({ length: count }, (__, i) => {
-      const dom = i + 1;
-      const date = `${key}-${pad2(dom)}`;
-      const weekday = (startDow + i) % 7;
-      let planDay = isoToPlanDay.get(date) ?? null;
-      if (planDay === null && date.endsWith('-02-29')) planDay = 92;
-      return { day: dom, date, weekday, planDay };
-    });
-    return {
-      key,
-      label: monthLabelFmt.format(first),
-      startDow,
-      days,
-    };
-  });
 }
 
 const BOOK_NAMES_BY_LENGTH = Object.keys(BOOK_USFM).sort((a, b) => b.length - a.length);

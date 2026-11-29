@@ -7,7 +7,6 @@ import {
   type TranslationCode,
 } from './bible-text';
 import {
-  buildCycleMonths,
   entryWeekday,
   getDayEntry,
   readingPlan,
@@ -36,8 +35,6 @@ export function initReadingPlan(root: HTMLElement): void {
   const now = new Date();
   const todayIso = sydneyDateIso(now);
   const todayDay = todayDayNumber(now);
-  const months = buildCycleMonths(now);
-  const monthIdxOf = (day: number) => Math.max(0, months.findIndex(m => m.days.some(d => d.planDay === day)));
 
   const saved = loadPrefs();
   const startDay = saved ? (saved.mode === 'today' ? todayDay : saved.bookmarkDay) : 1;
@@ -53,8 +50,6 @@ export function initReadingPlan(root: HTMLElement): void {
     draftVersion: (saved?.version ?? 'A') as Version,
     startChoice: (saved ? 'keep' : 'day1') as StartChoice,
     viewingDay: startDay,
-    popoverOpen: false,
-    calMonthIdx: monthIdxOf(startDay),
   };
 
   const savePrefs = () => {
@@ -68,48 +63,7 @@ export function initReadingPlan(root: HTMLElement): void {
   const q = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
   const setupEl = q('[data-setup]');
   const readerEl = q('[data-reader]');
-  const popEl = q('[data-popover]');
-  const popTrigger = q<HTMLButtonElement>('[data-toggle-pop]');
   let reqCounter = 0;
-
-  function syncPopover(): void {
-    popTrigger.setAttribute('aria-expanded', String(state.popoverOpen));
-    popEl.hidden = !state.popoverOpen;
-    if (!state.popoverOpen) return;
-
-    const d = state.viewingDay;
-    if (state.mode === 'bookmark') {
-      popEl.innerHTML = `<p class="label rp-pop-label">Go to day</p>
-        <form class="rp-day-form" data-day-form>
-          <input type="number" min="1" max="${readingPlan.length}" value="${d}" class="rp-day-input" aria-label="Day number" name="daynum" />
-          <button type="submit" class="rp-day-go">Go</button>
-        </form>
-        ${d !== state.bookmarkDay ? `<div class="rp-pop-foot"><button type="button" class="quiet-link rp-btn-link" data-view-day="${state.bookmarkDay}">Back to Day ${state.bookmarkDay}</button></div>` : ''}`;
-      const input = popEl.querySelector<HTMLInputElement>('.rp-day-input');
-      input?.focus(); input?.select();
-      return;
-    }
-
-    const m = months[state.calMonthIdx] ?? months[0];
-    const prevM = months[state.calMonthIdx - 1];
-    const nextM = months[state.calMonthIdx + 1];
-    const cells = m.days.map(c => {
-      const col = c.day === 1 ? ` style="grid-column-start:${m.startDow + 1}"` : '';
-      if (c.planDay === null) return `<li${col}><button type="button" class="rp-cal-day" disabled>${c.day}</button></li>`;
-      const isSel = d === 92 && todayIso.endsWith('-02-29') ? c.date === todayIso : c.planDay === d && !c.date.endsWith('-02-29');
-      const cls = `rp-cal-day${c.date === todayIso ? ' is-today' : ''}${isSel ? ' is-selected' : ''}`;
-      return `<li${col}><button type="button" class="${cls}" data-view-day="${c.planDay}">${c.day}</button></li>`;
-    }).join('');
-
-    popEl.innerHTML = `<div class="rp-cal-head">
-        <button type="button" ${prevM ? `data-cal-idx="${state.calMonthIdx - 1}" aria-label="Previous month, ${escapeHtml(prevM.label)}"` : 'disabled aria-label="Previous month"'}>‹</button>
-        <p>${escapeHtml(m.label)}</p>
-        <button type="button" ${nextM ? `data-cal-idx="${state.calMonthIdx + 1}" aria-label="Next month, ${escapeHtml(nextM.label)}"` : 'disabled aria-label="Next month"'}>›</button>
-      </div>
-      <div class="rp-cal-weekdays" aria-hidden="true"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
-      <ol class="rp-cal-days" role="list">${cells}</ol>
-      ${d !== todayDay ? `<div class="rp-pop-foot"><button type="button" class="quiet-link rp-btn-link" data-view-day="${todayDay}">Back to today</button></div>` : ''}`;
-  }
 
   function syncSetup(): void {
     q('[data-setup-mode="bookmark"]').setAttribute('aria-pressed', String(state.draftMode === 'bookmark'));
@@ -139,13 +93,12 @@ export function initReadingPlan(root: HTMLElement): void {
     weekdayEl.textContent = isBm ? '' : entryWeekday(entry.day, now);
     q('[data-ver-label]').textContent = `Version ${state.version}`;
     q<HTMLSelectElement>('[data-trans-select]').value = trans;
-    q('[data-heading-label]').textContent = isBm ? `Day ${entry.day}` : entry.dateLabel;
+    q('[data-heading]').textContent = isBm ? `Day ${entry.day}` : entry.dateLabel;
 
     const prevBtn = q<HTMLButtonElement>('[data-prev-btn]');
     const nextBtn = q<HTMLButtonElement>('[data-next-btn]');
     prevBtn.disabled = !prev; prevBtn.dataset.viewDay = prev ? String(prev.day) : '';
     nextBtn.disabled = !next; nextBtn.dataset.viewDay = next ? String(next.day) : '';
-    syncPopover();
 
     const noticeEl = q('[data-notice]');
     if (isBm && entry.day !== state.bookmarkDay) {
@@ -216,16 +169,6 @@ export function initReadingPlan(root: HTMLElement): void {
     }
   });
 
-  root.addEventListener('submit', e => {
-    const form = (e.target as Element).closest<HTMLFormElement>('[data-day-form]');
-    if (!form) return;
-    e.preventDefault();
-    state.viewingDay = clampDay((form.elements.namedItem('daynum') as HTMLInputElement | null)?.value);
-    state.calMonthIdx = monthIdxOf(state.viewingDay);
-    state.popoverOpen = false;
-    render(); scrollTop(true);
-  });
-
   root.addEventListener('click', e => {
     const t = e.target as Element;
     const modeBtn = t.closest<HTMLButtonElement>('[data-setup-mode]');
@@ -240,57 +183,35 @@ export function initReadingPlan(root: HTMLElement): void {
         else if (state.startChoice === 'today') state.bookmarkDay = todayDay;
         state.viewingDay = state.bookmarkDay;
       } else state.viewingDay = todayDay;
-      state.calMonthIdx = monthIdxOf(state.viewingDay);
-      state.hasSavedBefore = true; state.popoverOpen = false;
+      state.hasSavedBefore = true;
       savePrefs(); state.screen = 'reader';
       render(); scrollTop(); return;
     }
     if (t.closest('[data-cancel-setup]')) {
       state.draftMode = state.mode; state.draftVersion = state.version;
-      state.popoverOpen = false; state.screen = 'reader';
+      state.screen = 'reader';
       render(); return;
     }
     if (t.closest('[data-open-settings]')) {
       state.draftMode = state.mode; state.draftVersion = state.version;
       state.startChoice = state.hasSavedBefore ? 'keep' : 'day1';
-      state.popoverOpen = false; state.screen = 'setup';
+      state.screen = 'setup';
       render(); scrollTop(); return;
     }
-    if (t.closest('[data-toggle-pop]')) {
-      state.popoverOpen = !state.popoverOpen;
-      if (state.popoverOpen) state.calMonthIdx = monthIdxOf(state.viewingDay);
-      syncPopover(); return;
-    }
-    const calBtn = t.closest<HTMLButtonElement>('[data-cal-idx]');
-    if (calBtn) {
-      const wasPrev = calBtn.getAttribute('aria-label')?.startsWith('Previous');
-      const hadFocus = document.activeElement === calBtn;
-      state.calMonthIdx = Math.max(0, Math.min(months.length - 1, Number(calBtn.dataset.calIdx)));
-      syncPopover();
-      if (hadFocus) {
-        const btns = popEl.querySelectorAll<HTMLButtonElement>('[data-cal-idx]');
-        (popEl.querySelector<HTMLButtonElement>(`[aria-label^="${wasPrev ? 'Previous' : 'Next'} month,"]`) ?? btns[0])?.focus();
-      }
-      return;
-    }
-
     const viewBtn = t.closest<HTMLButtonElement>('[data-view-day]');
     if (viewBtn?.dataset.viewDay) {
       state.viewingDay = clampDay(viewBtn.dataset.viewDay);
-      state.calMonthIdx = monthIdxOf(state.viewingDay);
-      state.popoverOpen = false; render(); scrollTop(true); return;
+      render(); scrollTop(true); return;
     }
     const advBtn = t.closest<HTMLButtonElement>('[data-advance-bm]');
     if (advBtn?.dataset.advanceBm) {
       state.bookmarkDay = state.viewingDay = clampDay(advBtn.dataset.advanceBm);
-      state.calMonthIdx = monthIdxOf(state.viewingDay);
-      state.popoverOpen = false; savePrefs(); render(); scrollTop(true); return;
+      savePrefs(); render(); scrollTop(true); return;
     }
     const bmBtn = t.closest<HTMLButtonElement>('[data-set-bm]');
     if (bmBtn?.dataset.setBm) {
       state.bookmarkDay = state.viewingDay = clampDay(bmBtn.dataset.setBm);
-      state.calMonthIdx = monthIdxOf(state.viewingDay);
-      state.popoverOpen = false; savePrefs(); render(); return;
+      savePrefs(); render(); return;
     }
     const jump = t.closest<HTMLAnchorElement>('[data-scroll-passage]');
     if (jump?.dataset.scrollPassage) {
@@ -298,18 +219,6 @@ export function initReadingPlan(root: HTMLElement): void {
       document.getElementById(jump.dataset.scrollPassage)?.scrollIntoView({
         behavior: matchMedia('(prefers-reduced-motion: no-preference)').matches ? 'smooth' : 'auto',
       });
-    }
-  });
-
-  const headRow = q('[data-head-row]');
-  document.addEventListener('click', e => {
-    if (state.popoverOpen && !e.composedPath().includes(headRow)) {
-      state.popoverOpen = false; syncPopover();
-    }
-  });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && state.popoverOpen) {
-      state.popoverOpen = false; syncPopover(); popTrigger.focus();
     }
   });
 

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { isValidStructuralUsfmReference } from '@youversion/platform-core';
 import {
-  buildCycleMonths,
   cycleStartYear,
   entryIsoDate,
   entryWeekday,
@@ -105,7 +104,7 @@ test('spot-checks across every month and special PDF cases for Version A and Ver
   assert.deepEqual(byMmdd['11-28'].B, ['1 Chronicles 22', 'Psalms 150', 'Revelation 22']);
 });
 
-test('todayDayNumber, cycleStartYear, weekdays, and 13-sheet cycle calendar respect Australia/Sydney', () => {
+test('todayDayNumber, cycleStartYear and weekdays respect Australia/Sydney', () => {
   // 2026-11-28T14:00:00Z is 2026-11-29 01:00 AEDT in Sydney -> Day 1, cycleStartYear 2026
   const sydneyNov29 = new Date('2026-11-28T14:00:00Z');
   assert.equal(todayDayNumber(sydneyNov29), 1);
@@ -125,28 +124,6 @@ test('todayDayNumber, cycleStartYear, weekdays, and 13-sheet cycle calendar resp
   // Real weekday of 1 March 2028 (Day 93) in cycle 2027–2028 is Wednesday
   assert.equal(entryIsoDate(93, cycleStartYear(sydneyLeapDay)), '2028-03-01');
   assert.equal(entryWeekday(93, sydneyLeapDay), 'Wednesday');
-
-  // 13 chronological calendar sheets for 2026–2027 cycle
-  const months = buildCycleMonths(sydneyNov29);
-  assert.equal(months.length, 13);
-  assert.equal(months[0].key, '2026-11');
-  assert.equal(months[1].key, '2026-12');
-  assert.equal(months[12].key, '2027-11');
-
-  // First November: only 29–30 active (days 1–2)
-  assert.deepEqual(
-    months[0].days.filter(d => d.planDay !== null).map(d => [d.day, d.planDay]),
-    [[29, 1], [30, 2]],
-  );
-  // Final November: only 1–28 active (days 338–365)
-  const finalNovActive = months[12].days.filter(d => d.planDay !== null);
-  assert.equal(finalNovActive.length, 28);
-  assert.equal(finalNovActive[0].day, 1);
-  assert.equal(finalNovActive[0].planDay, 338);
-  assert.equal(finalNovActive[27].day, 28);
-  assert.equal(finalNovActive[27].planDay, 365);
-  assert.equal(months[12].days[28].planDay, null);
-  assert.equal(months[12].days[29].planDay, null);
 });
 
 test('passageToUsfmList converts single chapters, ranges, verse ranges, and cross-chapter ranges', () => {

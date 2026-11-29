@@ -81,17 +81,11 @@ for (const entry of readingPlan) {
     </div>
 
     <div class="rp-head-row" data-head-row>
-      <h2 class="rp-day-heading">
-        <button type="button" class="rp-trigger" data-toggle-pop aria-expanded="false">
-          <span data-heading-label>Day 1</span>
-          <span class="rp-caret" aria-hidden="true">▾</span>
-        </button>
-      </h2>
+      <h2 class="rp-day-heading" data-heading tabindex="-1">Day 1</h2>
       <div class="rp-arrows">
-        <button type="button" data-prev-btn aria-label="Previous">‹</button>
-        <button type="button" data-next-btn aria-label="Next">›</button>
+        <button type="button" data-prev-btn aria-label="Previous day">‹</button>
+        <button type="button" data-next-btn aria-label="Next day">›</button>
       </div>
-      <div class="rp-popover" data-popover hidden></div>
     </div>
 
     <div class="rp-notice" data-notice hidden></div>
@@ -134,11 +128,6 @@ for (const entry of readingPlan) {
 
 <style is:global>
   .reading-plan {
-    --calendar-width: 17rem;
-    /* Width of the 3-digit day number input (1–365). */
-    --day-input-width: 5.5rem;
-    --cell: var(--space-xl);
-    --cell-gap: var(--space-3xs);
   }
   .reading-plan button.action { margin: 0; border: 0; font-family: inherit; cursor: pointer; }
   .rp-btn-link { background: transparent; border: 0; padding: 0; font: inherit; color: inherit; text-decoration-line: underline; text-underline-offset: var(--underline-offset); cursor: pointer; }
@@ -168,39 +157,13 @@ for (const entry of readingPlan) {
   .rp-trans-wrap { position: relative; display: inline-flex; align-items: baseline; }
   .rp-trans-select { appearance: none; -webkit-appearance: none; field-sizing: content; background: transparent; border: 0; padding: 0 calc(var(--space-2xs) + var(--space-3xs)) 0 0; margin: 0; font: inherit; font-size: var(--font-label); color: inherit; text-decoration-line: underline; text-underline-offset: var(--underline-offset); cursor: pointer; }
   .rp-trans-caret { position: absolute; right: 0; top: 50%; transform: translateY(-50%); pointer-events: none; }
-  .rp-meta-right .rp-btn-link:hover, .rp-trans-select:hover, .rp-pop-foot .rp-btn-link:hover, .rp-notice .rp-btn-link:hover, .rp-foot .rp-btn-link:hover { color: var(--text-default); }
+  .rp-meta-right .rp-btn-link:hover, .rp-trans-select:hover, .rp-notice .rp-btn-link:hover, .rp-foot .rp-btn-link:hover { color: var(--text-default); }
 
   .rp-head-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
   .rp-day-heading { margin: 0; }
-  .rp-trigger { display: inline-flex; align-items: center; gap: var(--space-2xs); background: transparent; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-  .rp-caret { font-size: var(--font-body); color: var(--text-muted); line-height: var(--leading-none); transition: transform var(--pressed-time) var(--ease-live); }
-  @media (prefers-reduced-motion: reduce) { .rp-caret { transition: none; } }
-  .rp-trigger[aria-expanded='true'] .rp-caret { transform: rotate(180deg); }
   .rp-arrows { display: inline-flex; align-items: center; gap: var(--space-3xs); }
   .rp-arrows button { display: grid; place-items: center; min-width: var(--tap-target); min-height: var(--tap-target); padding: 0; background: transparent; border: 0; color: var(--text-default); font-family: inherit; font-size: var(--font-h3); line-height: var(--leading-none); cursor: pointer; }
   .rp-arrows button:disabled { opacity: .3; cursor: default; }
-
-  .rp-popover { position: absolute; top: calc(100% + var(--space-2xs)); left: 0; right: 0; z-index: 20; padding: var(--space-md); background: var(--paper); border: var(--line-thin) solid var(--border-subtle); box-shadow: var(--mini-player-shadow); }
-  @container style(--section-size: wide) { .rp-popover { right: auto; width: var(--calendar-width); } }
-  .rp-pop-label { margin: 0 0 var(--space-2xs); }
-  .rp-day-form { display: flex; align-items: center; gap: var(--space-2xs); }
-  .rp-day-input { width: var(--day-input-width); padding: var(--space-3xs) var(--space-2xs); border: var(--line-thin) solid var(--border-subtle); background: var(--paper); color: var(--text-default); font: inherit; font-size: var(--font-small); }
-  .rp-day-go { padding: var(--space-3xs) var(--space-sm); border: var(--line-thin) solid var(--text-default); background: var(--text-default); color: var(--paper); font: inherit; font-size: var(--font-label); font-weight: var(--weight-button); cursor: pointer; }
-  .rp-pop-foot { margin-top: var(--space-2xs); padding-top: var(--space-2xs); border-top: var(--line-thin) solid var(--border-subtle); display: flex; justify-content: flex-end; font-size: var(--font-label); color: var(--text-muted); }
-
-  /* Mini calendar (mirrors EventsPage.astro) */
-  .rp-cal-head { display: flex; justify-content: space-between; align-items: center; height: var(--cell); margin-bottom: var(--space-2xs); }
-  .rp-cal-head p { margin: 0; font-size: var(--font-small); font-weight: var(--weight-strong); }
-  .rp-cal-head button { display: grid; place-items: center; min-width: var(--tap-target); height: var(--cell); padding: 0; background: transparent; border: 0; color: var(--text-default); font-family: inherit; font-size: var(--font-h3); line-height: var(--leading-none); cursor: pointer; }
-  .rp-cal-head button:disabled { opacity: .35; cursor: default; }
-  .rp-cal-weekdays, .rp-cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: var(--font-label); }
-  .rp-cal-weekdays { height: var(--space-lg); font-weight: var(--weight-label); color: var(--text-muted); }
-  .rp-cal-days { grid-auto-rows: var(--cell); row-gap: var(--cell-gap); margin: 0; padding: 0; list-style: none; }
-  .rp-cal-day { display: grid; place-items: center; width: var(--cell); height: var(--cell); margin-inline: auto; padding: 0; border: 0; border-radius: var(--radius-round); background: transparent; color: var(--text-default); font: inherit; cursor: pointer; }
-  .rp-cal-day:hover:not(:disabled):not(.is-selected) { background: color-mix(in srgb, currentColor 12%, transparent); }
-  .rp-cal-day:disabled { opacity: .3; cursor: default; }
-  .rp-cal-day.is-today { box-shadow: inset 0 0 0 var(--line-thin) currentColor; font-weight: var(--weight-strong); }
-  .rp-cal-day.is-selected { background: var(--text-default); color: var(--paper); font-weight: var(--weight-strong); }
 
   /* Passages & footer */
   .rp-notice { margin-top: var(--space-2xs); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs); font-size: var(--font-label); color: var(--text-muted); }
