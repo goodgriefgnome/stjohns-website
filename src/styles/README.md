@@ -22,7 +22,7 @@ components/       small pieces: action (buttons), icon, accordion, date, label, 
 3. **Patterns expose CSS variables**, local custom properties documented in a comment at the top of the pattern's file. Nobody restyles a pattern's insides from outside. A layout declares its variables and options in its header comment, and `check-styles` verifies them (see `theme/layouts/README.md`).
 4. **Flat, low-specificity selectors.** Single classes, no unnecessary nesting. Use `:where()` when a default must be easy to override.
 5. **Class prefix tells you the layer.** `section-*`, `page-*` are patterns; `layout`, `layout-item`, `layout-figure`, `layout-body` are the contract every layout block shares (made by the Markdown plugin, styled by the layout files); `action*`, `icon*`, `accordion`, `date` are components.
-6. **No cascade layers** (decided in 82c5eae; revisit if specificity fights appear).
+6. **One cascade layer.** `base.css` sits in `@layer base`, so any rule outside a layer beats it whatever its specificity. Everything else is unlayered.
 
 ## Sizes, spacing, lines and corners
 

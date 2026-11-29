@@ -1,70 +1,74 @@
 /* Bare element defaults. Colours and sizes come from tokens.css and roles.css. */
-@font-face {
-  font-family: Inter;
-  src: url('/fonts/inter-latin.woff2') format('woff2');
-  font-weight: 100 900;
-  font-display: swap;
+/* Defaults live in a layer, so any rule outside a layer (components, layouts, Astro component styles) wins over them whatever its specificity or load order. */
+@layer base {
+  @font-face {
+    font-family: Inter;
+    src: url('/fonts/inter-latin.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+  }
+
+  :root {
+    font-family: Inter, system-ui, sans-serif;
+    font-size: var(--font-small);
+    line-height: 1.6;
+    color: var(--text-default);
+    background: var(--paper);
+  }
+
+  /* No browser tap highlight (the blue box on phones): we draw our own pressed look (see --pressed-* in roles.css). */
+  html { -webkit-tap-highlight-color: transparent; }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  img { display: block; width: 100%; height: auto; }
+  a { color: inherit; text-underline-offset: var(--underline-offset); }
+  a:hover { text-decoration-thickness: var(--underline-thickness); }
+  /* A link or summary dims while pressed. */
+  a, summary { transition: opacity var(--pressed-time); }
+  a:active, summary:active { opacity: var(--pressed-opacity); }
+  @media (prefers-reduced-motion: reduce) { a, summary { transition: none; } }
+  /* Keyboard focus: a soft ring in the palette's own colour (see --focus-ring in roles.css). The little rounding only shows while focused, and anything with its own shape (the round play button) keeps it. */
+  :focus-visible { outline: var(--line-medium) solid var(--focus-ring); outline-offset: var(--line-medium); border-radius: var(--radius-sm); }
+  /* Text fields and dropdowns: no outline. The border takes the ring colour and gets a line thicker inside, so nothing shifts. */
+  input:not([type='range']):focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: none;
+    border-color: var(--focus-ring);
+    box-shadow: inset 0 0 0 var(--line-thin) var(--focus-ring);
+  }
+  h1, h2, h3 {
+    margin: 0 0 var(--space-sm);
+    font-family: inherit;
+    line-height: var(--leading-heading);
+    letter-spacing: var(--letter-spacing-heading);
+    text-wrap: balance;
+  }
+  h1 { font-size: var(--font-title); font-weight: var(--weight-title); }
+  h2 { font-size: var(--font-heading); font-weight: var(--weight-heading); }
+  h3 { font-size: var(--font-h3); font-weight: var(--weight-heading); }
+  p { margin: 0 0 var(--space-sm); font-size: var(--font-body); }
+  blockquote { margin: 0 }
+  summary { cursor: pointer; }
+  /* role="list" keeps a list announced as a list once its bullets are gone. */
+  ul[role="list"] { list-style: none; padding: 0; }
+  /* Layout blocks (theme/layouts) are lists with their bullets, indents and margins already gone, so a layout never resets them. */
+  .layout { list-style: none; padding: 0; margin: 0; }
+  .layout-figure { margin: 0; display: grid; position: relative; }
+
+  ::view-transition-group(root) {
+    animation-duration: 160ms;
+    animation-timing-function: ease-out;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(root),
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+    }
+  }
 }
 
-:root {
-  font-family: Inter, system-ui, sans-serif;
-  font-size: var(--font-small);
-  line-height: 1.6;
-  color: var(--text-default);
-  background: var(--paper);
-}
-
-/* No browser tap highlight (the blue box on phones): we draw our own pressed look (see --pressed-* in roles.css). */
-html { -webkit-tap-highlight-color: transparent; }
-* { box-sizing: border-box; }
-body { margin: 0; }
-img { display: block; width: 100%; height: auto; }
-a { color: inherit; text-underline-offset: var(--underline-offset); }
-a:hover { text-decoration-thickness: var(--underline-thickness); }
-/* A link or summary dims while pressed. */
-a, summary { transition: opacity var(--pressed-time); }
-a:active, summary:active { opacity: var(--pressed-opacity); }
-@media (prefers-reduced-motion: reduce) { a, summary { transition: none; } }
-/* Keyboard focus: a soft ring in the palette's own colour (see --focus-ring in roles.css). The little rounding only shows while focused, and anything with its own shape (the round play button) keeps it. */
-:focus-visible { outline: var(--line-medium) solid var(--focus-ring); outline-offset: var(--line-medium); border-radius: var(--radius-sm); }
-/* Text fields and dropdowns: no outline. The border takes the ring colour and gets a line thicker inside, so nothing shifts. */
-input:not([type='range']):focus-visible, select:focus-visible, textarea:focus-visible {
-  outline: none;
-  border-color: var(--focus-ring);
-  box-shadow: inset 0 0 0 var(--line-thin) var(--focus-ring);
-}
-h1, h2, h3 {
-  margin: 0 0 var(--space-sm);
-  font-family: inherit;
-  line-height: var(--leading-heading);
-  letter-spacing: var(--letter-spacing-heading);
-  text-wrap: balance;
-}
-h1 { font-size: var(--font-title); font-weight: var(--weight-title); }
-h2 { font-size: var(--font-heading); font-weight: var(--weight-heading); }
-h3 { font-size: var(--font-h3); font-weight: var(--weight-heading); }
-p { margin: 0 0 var(--space-sm); font-size: var(--font-body); }
-blockquote { margin: 0 }
-summary { cursor: pointer; }
-/* role="list" keeps a list announced as a list once its bullets are gone. */
-ul[role="list"] { list-style: none; padding: 0; }
-/* Layout blocks (theme/layouts) are lists with their bullets, indents and margins already gone, so a layout never resets them. */
-.layout { list-style: none; padding: 0; margin: 0; }
-.layout-figure { margin: 0; display: grid; position: relative; }
-
+/* Outside the layer: browsers only read this rule at the top level of a stylesheet. */
 @view-transition {
   navigation: auto;
-}
-
-::view-transition-group(root) {
-  animation-duration: 160ms;
-  animation-timing-function: ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(root),
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation: none;
-  }
 }

@@ -32,8 +32,8 @@
   border: 0; background: transparent; color: var(--text-default);
   font: inherit; font-size: var(--font-small); font-weight: var(--weight-regular); outline: none;
 }
-/* Suppress base.css's focus ring/border on the borderless inner input since .archive-search-box draws it. */
-input.archive-search-input:focus, input.archive-search-input:focus-visible { outline: none; border-color: transparent; box-shadow: none; }
+/* Switch off base.css's focus ring/border on the borderless inner input, since .archive-search-box draws it. Plain class selectors are enough because base.css is in a layer. */
+.archive-search-input:focus, .archive-search-input:focus-visible { outline: none; border-color: transparent; box-shadow: none; }
 .archive-search-input::placeholder { color: var(--text-muted); }
 
 /* Square hairline pills shared by active chips (tinted with the accent) and suggestion options (field background). */
