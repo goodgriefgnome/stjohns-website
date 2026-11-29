@@ -48,6 +48,20 @@
   p { margin: 0 0 var(--space-sm); font-size: var(--font-body); }
   blockquote { margin: 0 }
   summary { cursor: pointer; }
+  /* Buttons start plain: they look like the text around them. Give one a look with its own class. */
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  button:active:not(:disabled) { opacity: var(--pressed-opacity); }
+  button:disabled {
+    opacity: var(--disabled-opacity);
+    cursor: default;
+  }
   /* role="list" keeps a list announced as a list once its bullets are gone. */
   ul[role="list"] { list-style: none; padding: 0; }
   /* Layout blocks (theme/layouts) are lists with their bullets, indents and margins already gone, so a layout never resets them. */

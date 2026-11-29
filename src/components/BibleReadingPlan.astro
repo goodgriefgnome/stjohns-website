@@ -13,8 +13,10 @@ for (const entry of readingPlan) {
 ---
 <div class="reading-plan" data-reading-plan>
   <div class="rp-setup" data-setup>
-    <h2 data-setup-heading tabindex="-1">Richard’s Bible Reading Plan</h2>
-    <p class="rp-lead">Your settings and progress are stored on this browser.</p>
+    <div class="rp-intro">
+      <h2 data-setup-heading tabindex="-1">Richard’s Bible Reading Plan</h2>
+      <p class="rp-lead">Your settings and progress are stored on this browser.</p>
+    </div>
 
     <div class="rp-group">
       <p class="label rp-group-label">How would you like to read?</p>
@@ -55,11 +57,12 @@ for (const entry of readingPlan) {
 
     <div class="rp-setup-actions">
       <button type="button" class="action action-filled" data-save-setup>Start reading →</button>
-      <button type="button" class="quiet-link rp-btn-link" data-cancel-setup hidden>Cancel</button>
+      <button type="button" class="quiet-link" data-cancel-setup hidden>Cancel</button>
     </div>
   </div>
 
   <div class="rp-reader" data-reader hidden>
+    <div class="rp-day-head">
     <div class="rp-meta-row">
       <p class="label rp-weekday" data-weekday hidden></p>
       <div class="rp-meta-right">
@@ -70,7 +73,7 @@ for (const entry of readingPlan) {
           <div class="rp-trans-list" data-trans-list></div>
         </details>
         <span aria-hidden="true">·</span>
-        <button type="button" class="quiet-link rp-btn-link" data-open-settings>Settings</button>
+        <button type="button" class="quiet-link" data-open-settings>Settings</button>
       </div>
     </div>
 
@@ -83,6 +86,8 @@ for (const entry of readingPlan) {
     </div>
 
     <div class="rp-notice" data-notice hidden></div>
+    </div>
+
     <nav class="rp-toc" aria-label="Passages" data-toc></nav>
     <div class="rp-passages" data-passages></div>
     <div class="rp-foot" data-foot></div>
@@ -121,73 +126,300 @@ for (const entry of readingPlan) {
 </script>
 
 <style is:global>
-  .reading-plan {
+  /* The setup screen and the reader are each one column: --space-xl between their parts, and no part has an outer margin of its own. */
+  .rp-setup,
+  .rp-reader {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
   }
-  .reading-plan button.action { margin: 0; border: 0; font-family: inherit; cursor: pointer; }
-  .rp-btn-link { background: transparent; border: 0; padding: 0; font: inherit; color: inherit; text-decoration-line: underline; text-underline-offset: var(--underline-offset); cursor: pointer; }
-
-  /* The headings take focus when a button that was pressed disappears; they are not controls, so no ring. */
-  .reading-plan [tabindex='-1']:focus { outline: none; }
+  /* The setup title with its one-line lead, and the reader's date line with the day heading, stay close together. */
+  .rp-intro > h2 {
+    margin: 0 0 var(--space-2xs);
+  }
+  .rp-lead {
+    margin: 0;
+    color: var(--text-muted);
+  }
 
   /* Setup / Settings */
-  .rp-lead { color: var(--text-muted); margin: 0 0 var(--space-xl); }
-  .rp-group { margin-bottom: var(--space-xl); }
-  .rp-group-label { margin: 0 0 var(--space-2xs); }
-  .rp-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); }
-  @container style(--section-size: wide) { .rp-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .rp-card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3xs); padding: var(--space-md); background: var(--paper); border: var(--line-thin) solid var(--border-subtle); color: var(--text-default); font: inherit; text-align: left; cursor: pointer; }
-  .rp-card:hover { background: var(--mist); }
-  .rp-card[aria-pressed='true'] { background: var(--mist); border-color: var(--text-default); box-shadow: inset 0 0 0 var(--line-thin) var(--text-default); }
-  .rp-card-title { display: inline-flex; align-items: center; gap: var(--space-2xs); font-size: var(--font-button); font-weight: var(--weight-strong); color: var(--text-default); }
-  .rp-card-desc { font-size: var(--font-label); color: var(--text-muted); line-height: var(--leading-body); }
-  .rp-subpanel { margin-top: var(--space-sm); padding: var(--space-md); background: var(--mist); border-left: var(--line-thick) solid var(--accent); }
-  .rp-subpanel > .label { margin: 0; }
-  .rp-radios { display: grid; gap: var(--space-2xs); margin-top: var(--space-2xs); }
-  .rp-radio { display: flex; align-items: baseline; gap: var(--space-2xs); font-size: var(--font-small); color: var(--text-default); cursor: pointer; }
-  .rp-radio input { accent-color: var(--text-default); }
-  .rp-setup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-md); }
+  .rp-group-label {
+    margin: 0 0 var(--space-2xs);
+  }
+  .rp-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-sm);
+  }
+  @container style(--section-size: wide) {
+    .rp-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .rp-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3xs);
+    padding: var(--space-md);
+    border: var(--line-thin) solid var(--border-subtle);
+    text-align: left;
+  }
+  .rp-card:hover {
+    background: var(--hover-tint);
+  }
+  .rp-card[aria-pressed='true'] {
+    background: var(--hover-tint);
+    border-color: var(--section-text, var(--text-default));
+    box-shadow: inset 0 0 0 var(--line-thin) var(--section-text, var(--text-default));
+  }
+  .rp-card-title {
+    font-size: var(--font-button);
+    font-weight: var(--weight-strong);
+  }
+  .rp-card-desc {
+    font-size: var(--font-label);
+    color: var(--text-muted);
+    line-height: var(--leading-body);
+  }
+  .rp-subpanel {
+    margin-top: var(--space-sm);
+    padding: var(--space-md);
+    background: var(--hover-tint);
+    border-left: var(--line-thick) solid var(--accent);
+  }
+  .rp-subpanel > .label {
+    margin: 0;
+  }
+  .rp-radios {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-top: var(--space-2xs);
+  }
+  .rp-radio {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2xs);
+    font-size: var(--font-small);
+    cursor: pointer;
+  }
+  .rp-radio input {
+    accent-color: var(--text-default);
+  }
+  .rp-setup-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-md);
+  }
+  .rp-setup-actions .action,
+  .rp-end-button {
+    margin: 0;
+  }
 
-  /* Reader header, controls & popover */
-  .rp-meta-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2xs); margin-bottom: var(--space-3xs); }
-  .rp-weekday { margin: 0; }
-  .rp-meta-right { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs); margin-left: auto; font-size: var(--font-label); color: var(--text-muted); }
-  .rp-trans { position: relative; }
-  .rp-trans > summary { list-style: none; cursor: pointer; }
-  .rp-trans > summary::-webkit-details-marker { display: none; }
-  .rp-trans-list { position: absolute; top: calc(100% + var(--space-2xs)); right: 0; z-index: var(--layer-popover); display: grid; min-width: max-content; padding: var(--space-2xs) 0; background: var(--section-bg); border: var(--line-thin) solid var(--border-subtle); box-shadow: var(--float-shadow); color: var(--text-default); font-size: var(--font-small); }
-  .rp-trans-list a, .rp-trans-list button { display: flex; justify-content: space-between; gap: var(--space-md); padding: var(--space-2xs) var(--space-md); text-align: left; text-decoration: none; }
-  .rp-trans-list a:hover, .rp-trans-list button:hover { background: var(--hover-tint); }
-  .rp-meta-right .rp-btn-link:hover, .rp-notice .rp-btn-link:hover, .rp-foot .rp-btn-link:hover { color: var(--text-default); }
+  /* The headings take focus when a button that was pressed goes away; they are not controls, so no ring. */
+  .reading-plan [tabindex='-1']:focus {
+    outline: none;
+  }
 
-  .rp-head-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
-  .rp-day-heading { margin: 0; }
-  .rp-arrows { display: inline-flex; align-items: center; gap: var(--space-3xs); }
-  .rp-arrows button { display: grid; place-items: center; min-width: var(--tap-target); min-height: var(--tap-target); padding: 0; background: transparent; border: 0; color: var(--text-default); font-family: inherit; font-size: var(--font-h3); line-height: var(--leading-none); cursor: pointer; }
-  .rp-arrows button:disabled { opacity: .3; cursor: default; }
+  /* Reader: date line, day heading, Back to today */
+  .rp-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2xs);
+    margin-bottom: var(--space-3xs);
+  }
+  .rp-weekday {
+    margin: 0;
+  }
+  .rp-meta-right {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs);
+    margin-left: auto;
+    font-size: var(--font-label);
+    color: var(--text-muted);
+  }
+  .rp-meta-right .quiet-link:hover {
+    color: var(--text-default);
+  }
+  .rp-trans {
+    position: relative;
+  }
+  .rp-trans > summary {
+    list-style: none;
+  }
+  .rp-trans > summary::-webkit-details-marker {
+    display: none;
+  }
+  .rp-trans-list {
+    position: absolute;
+    top: calc(100% + var(--space-2xs));
+    right: 0;
+    z-index: var(--layer-popover);
+    display: grid;
+    min-width: max-content;
+    padding: var(--space-2xs) 0;
+    background: var(--section-bg);
+    border: var(--line-thin) solid var(--border-subtle);
+    box-shadow: var(--float-shadow);
+    color: var(--text-default);
+    font-size: var(--font-small);
+  }
+  .rp-trans-list a,
+  .rp-trans-list button {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding: var(--space-2xs) var(--space-md);
+    text-align: left;
+    text-decoration: none;
+  }
+  .rp-trans-list a:hover,
+  .rp-trans-list button:hover {
+    background: var(--hover-tint);
+  }
+  .rp-head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+  .rp-day-heading {
+    margin: 0;
+  }
+  .rp-arrows {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+  }
+  .rp-arrows button {
+    display: grid;
+    place-items: center;
+    min-width: var(--tap-target);
+    min-height: var(--tap-target);
+    font-size: var(--font-h3);
+    line-height: var(--leading-none);
+  }
+  .rp-notice {
+    margin-top: var(--space-2xs);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs);
+    font-size: var(--font-label);
+    color: var(--text-muted);
+  }
 
-  /* Passages & footer */
-  .rp-notice { margin-top: var(--space-2xs); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs); font-size: var(--font-label); color: var(--text-muted); }
-  .rp-toc { margin: var(--space-lg) 0 var(--space-xl); padding: var(--space-sm) 0; border-top: var(--line-thin) solid var(--border-subtle); border-bottom: var(--line-thin) solid var(--border-subtle); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs) var(--space-lg); }
-  .rp-toc a { font-size: var(--font-small); font-weight: var(--weight-label); text-decoration: none; }
-  .rp-toc a:hover { text-decoration: underline; }
-  .rp-passage { padding: var(--space-xl) 0; border-bottom: var(--line-thin) solid var(--border-subtle); }
-  .rp-passage:first-child { padding-top: 0; }
-  .rp-passage > h3 { margin: 0 0 var(--space-md); }
-  .passage-body { font-size: var(--font-body); line-height: var(--leading-body); }
-  [data-slot='yv-bible-renderer'] { --yv-reader-font-family: inherit; --yv-reader-font-size: var(--font-body); --yv-reader-line-height: var(--leading-body); --yv-reader-max-width: var(--reading-width); }
-  .rp-bsb-text h4 { margin: 0 0 var(--space-2xs); font-size: var(--font-small); font-weight: var(--weight-label); color: var(--text-muted); }
-  .rp-bsb-text p { margin: 0 0 var(--space-sm); }
-  .rp-bsb-text p:last-child, .rp-poetry:last-child { margin-bottom: 0; }
-  .rp-poetry { padding-left: var(--space-md); margin-bottom: var(--space-sm); }
-  .rp-poem-line { display: block; }
-  .rp-poem-indent { padding-left: var(--space-md); }
-  .rp-verse-num { font-weight: var(--weight-label); color: var(--text-muted); margin-right: var(--space-3xs); font-variant-numeric: tabular-nums; }
-  .rp-loading, .rp-fallback { margin: 0; font-size: var(--font-small); color: var(--text-muted); }
-  .rp-foot { margin-top: var(--space-xl); padding-top: var(--space-xl); border-top: var(--line-thin) solid var(--border-subtle); }
-  .rp-foot:empty { display: none; }
-  .rp-end-button { display: block; width: 100%; text-align: center; }
-  .rp-attribution { margin: var(--space-lg) 0 0; font-size: var(--font-label); color: var(--text-muted); line-height: var(--leading-body); }
-  .rp-ns-list { margin: 0; display: grid; gap: var(--space-2xs); }
-  .rp-ns-row { display: grid; gap: var(--space-3xs); padding-block: var(--space-2xs); border-top: var(--line-thin) solid var(--border-subtle); font-size: var(--font-small); }
-  .reading-plan [hidden] { display: none; }
+  /* Passages */
+  .rp-toc {
+    padding: var(--space-sm) 0;
+    border-top: var(--line-thin) solid var(--border-subtle);
+    border-bottom: var(--line-thin) solid var(--border-subtle);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2xs) var(--space-lg);
+  }
+  .rp-toc a {
+    font-size: var(--font-small);
+    font-weight: var(--weight-label);
+    text-decoration: none;
+  }
+  .rp-toc a:hover {
+    text-decoration: underline;
+  }
+  .rp-passage + .rp-passage {
+    margin-top: var(--space-xl);
+    padding-top: var(--space-xl);
+    border-top: var(--line-thin) solid var(--border-subtle);
+  }
+  .rp-passage > h3 {
+    margin: 0 0 var(--space-md);
+  }
+  .passage-body {
+    font-size: var(--font-body);
+    line-height: var(--leading-body);
+  }
+  [data-slot='yv-bible-renderer'] {
+    --yv-reader-font-family: inherit;
+    --yv-reader-font-size: var(--font-body);
+    --yv-reader-line-height: var(--leading-body);
+    --yv-reader-max-width: var(--reading-width);
+  }
+  .rp-bsb-text h4 {
+    margin: 0 0 var(--space-2xs);
+    font-size: var(--font-small);
+    font-weight: var(--weight-label);
+    color: var(--text-muted);
+  }
+  .rp-bsb-text p {
+    margin: 0 0 var(--space-sm);
+  }
+  .rp-bsb-text p:last-child,
+  .rp-poetry:last-child {
+    margin-bottom: 0;
+  }
+  .rp-poetry {
+    padding-left: var(--space-md);
+    margin-bottom: var(--space-sm);
+  }
+  .rp-poem-line {
+    display: block;
+  }
+  .rp-poem-indent {
+    padding-left: var(--space-md);
+  }
+  .rp-verse-num {
+    font-weight: var(--weight-label);
+    color: var(--text-muted);
+    margin-right: var(--space-3xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .rp-loading,
+  .rp-fallback {
+    margin: 0;
+    font-size: var(--font-small);
+    color: var(--text-muted);
+  }
+
+  /* End of the reading */
+  .rp-foot {
+    padding-top: var(--space-xl);
+    border-top: var(--line-thin) solid var(--border-subtle);
+  }
+  .rp-foot:empty {
+    display: none;
+  }
+  .rp-end-button {
+    display: block;
+    width: 100%;
+    text-align: center;
+  }
+  .rp-attribution {
+    margin: 0;
+    font-size: var(--font-label);
+    color: var(--text-muted);
+    line-height: var(--leading-body);
+  }
+
+  /* Without JavaScript */
+  .rp-ns-list {
+    margin: 0;
+    display: grid;
+    gap: var(--space-2xs);
+  }
+  .rp-ns-row {
+    display: grid;
+    gap: var(--space-3xs);
+    padding-block: var(--space-2xs);
+    border-top: var(--line-thin) solid var(--border-subtle);
+    font-size: var(--font-small);
+  }
+  .reading-plan [hidden] {
+    display: none;
+  }
 </style>

@@ -56,6 +56,8 @@
   /* Shadow under anything that floats over the page: the sermons mini player, menus. */
   --float-shadow: 0 2px 8px var(--black-30);
   --mini-player-shadow: var(--float-shadow);
+  /* A button that can't be used right now (no earlier day, no earlier month) fades to this strength. */
+  --disabled-opacity: .35;
   /* How high a floating menu sits in the stack: above the page, below the pinned mini player (3). */
   --layer-popover: 2;
   /* Size of a finger-friendly button, measured on the screen. */

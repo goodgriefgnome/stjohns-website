@@ -122,7 +122,7 @@ export function initReadingPlan(root: HTMLElement): void {
       noticeEl.textContent = `The plan starts ${entryLongDate(1)}.`;
     } else if (!isBm && entry.day !== todayDay) {
       noticeEl.hidden = false;
-      noticeEl.innerHTML = `<button type="button" class="quiet-link rp-btn-link" data-view-day="${todayDay}">Back to today</button>`;
+      noticeEl.innerHTML = `<button type="button" class="quiet-link" data-view-day="${todayDay}">Back to today</button>`;
     } else {
       noticeEl.hidden = true;
       noticeEl.innerHTML = '';
