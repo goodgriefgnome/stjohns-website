@@ -13,7 +13,7 @@ for (const entry of readingPlan) {
 ---
 <div class="reading-plan" data-reading-plan>
   <div class="rp-setup" data-setup>
-    <h2>Richard’s Bible Reading Plan</h2>
+    <h2 data-setup-heading tabindex="-1">Richard’s Bible Reading Plan</h2>
     <p class="rp-lead">Your settings and progress are stored on this browser.</p>
 
     <div class="rp-group">
@@ -125,6 +125,9 @@ for (const entry of readingPlan) {
   }
   .reading-plan button.action { margin: 0; border: 0; font-family: inherit; cursor: pointer; }
   .rp-btn-link { background: transparent; border: 0; padding: 0; font: inherit; color: inherit; text-decoration-line: underline; text-underline-offset: var(--underline-offset); cursor: pointer; }
+
+  /* The headings take focus when a button that was pressed disappears; they are not controls, so no ring. */
+  .reading-plan [tabindex='-1']:focus { outline: none; }
 
   /* Setup / Settings */
   .rp-lead { color: var(--text-muted); margin: 0 0 var(--space-xl); }

@@ -209,18 +209,18 @@ export function initReadingPlan(root: HTMLElement): void {
       state.pastEnd = phase === 'finished' && state.mode === 'today';
       state.hasSavedBefore = true;
       savePrefs(); state.screen = 'reader';
-      render(); scrollTop(); return;
+      render(); scrollTop(); q('[data-heading]').focus({ preventScroll: true }); return;
     }
     if (t.closest('[data-cancel-setup]')) {
       state.draftMode = state.mode; state.draftVersion = state.version;
       state.screen = 'reader';
-      render(); return;
+      render(); q('[data-heading]').focus({ preventScroll: true }); return;
     }
     if (t.closest('[data-open-settings]')) {
       state.draftMode = state.mode; state.draftVersion = state.version;
       state.startChoice = state.hasSavedBefore ? 'keep' : 'day1';
       state.screen = 'setup';
-      render(); scrollTop(); return;
+      render(); scrollTop(); q('[data-setup-heading]').focus({ preventScroll: true }); return;
     }
     const viewBtn = t.closest<HTMLButtonElement>('[data-view-day]');
     if (viewBtn?.dataset.viewDay) {
@@ -228,7 +228,10 @@ export function initReadingPlan(root: HTMLElement): void {
       state.pastEnd = false;
       // In own-pace mode every move is the place to open to next time.
       if (state.mode === 'bookmark') { state.bookmarkDay = state.viewingDay; savePrefs(); }
-      render(); scrollTop(true); return;
+      render(); scrollTop(true);
+      // ‹ › stay where they are; a button that has just gone (the end button, Back to today) hands focus to the heading, so Tab carries on from the reading.
+      if (!viewBtn.matches('[data-prev-btn], [data-next-btn]')) q('[data-heading]').focus({ preventScroll: true });
+      return;
     }
     const jump = t.closest<HTMLAnchorElement>('[data-scroll-passage]');
     if (jump?.dataset.scrollPassage) {
