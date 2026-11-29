@@ -96,7 +96,7 @@ export function startSermonFilters(archive: HTMLElement) {
     if (activeIndex >= suggestions.length) activeIndex = suggestions.length ? 0 : -1;
     popover.replaceChildren(...suggestions.map((item, idx) => el(
       'button',
-      { type: 'button', id: `archive-option-${idx}`, class: 'archive-ac-option', role: 'option', 'data-idx': String(idx), 'aria-selected': String(idx === activeIndex) },
+      { type: 'button', tabindex: '-1', id: `archive-option-${idx}`, class: 'archive-ac-option', role: 'option', 'data-idx': String(idx), 'aria-selected': String(idx === activeIndex) },
       ...(item.kind !== 'keyword' ? [facetIcon('archive-ac-icon', item.kind, item.label)] : []),
       el('span', {}, ...suggestionLabel(item)),
     )));
