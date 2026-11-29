@@ -2,40 +2,42 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { isValidStructuralUsfmReference } from '@youversion/platform-core';
 import {
-  cycleStartYear,
-  entryIsoDate,
   bibleGatewayUrl,
+  entryLongDate,
   entryWeekday,
   getDayEntry,
   passageToUsfmList,
+  planPhase,
   readingPlan,
   todayDayNumber,
 } from '../src/lib/reading-plan.mjs';
 
-test('schedule contains 365 sequential days from 29 November to 28 November', () => {
+test('schedule contains 365 sequential days with real dates from 2026-11-29 to 2027-11-28', () => {
   assert.equal(readingPlan.length, 365);
   assert.equal(readingPlan[0].day, 1);
-  assert.equal(readingPlan[0].mmdd, '11-29');
+  assert.equal(readingPlan[0].date, '2026-11-29');
   assert.equal(readingPlan[0].dateLabel, '29 November');
   assert.equal(readingPlan[364].day, 365);
-  assert.equal(readingPlan[364].mmdd, '11-28');
+  assert.equal(readingPlan[364].date, '2027-11-28');
   assert.equal(readingPlan[364].dateLabel, '28 November');
 
-  const seenMmdd = new Set();
+  let previous = null;
   for (let i = 0; i < readingPlan.length; i++) {
     const entry = readingPlan[i];
     assert.equal(entry.day, i + 1);
-    assert.match(entry.mmdd, /^\d{2}-\d{2}$/);
-    assert.notEqual(entry.mmdd, '02-29');
-    assert.equal(seenMmdd.has(entry.mmdd), false, `Duplicate mmdd ${entry.mmdd}`);
-    seenMmdd.add(entry.mmdd);
+    assert.match(entry.date, /^\d{4}-\d{2}-\d{2}$/);
+    if (previous) {
+      const gap = (new Date(`${entry.date}T00:00:00Z`) - new Date(`${previous}T00:00:00Z`)) / 86400000;
+      assert.equal(gap, 1, `Dates must be consecutive at day ${entry.day}`);
+    }
+    previous = entry.date;
     assert.ok(Array.isArray(entry.A) && entry.A.length >= 2 && entry.A.length <= 4, `Invalid A on day ${entry.day}`);
     assert.ok(Array.isArray(entry.B) && entry.B.length >= 2 && entry.B.length <= 3, `Invalid B on day ${entry.day}`);
   }
 });
 
 test('spot-checks across every month and special PDF cases for Version A and Version B', () => {
-  const byMmdd = Object.fromEntries(readingPlan.map(d => [d.mmdd, d]));
+  const byMmdd = Object.fromEntries(readingPlan.map(d => [d.date.slice(5), d]));
 
   // Start of plan (Nov & Dec)
   assert.deepEqual(byMmdd['11-29'].A, ['Genesis 1–2', 'Psalms 1', 'John 1', 'Romans 1']);
@@ -105,26 +107,32 @@ test('spot-checks across every month and special PDF cases for Version A and Ver
   assert.deepEqual(byMmdd['11-28'].B, ['1 Chronicles 22', 'Psalms 150', 'Revelation 22']);
 });
 
-test('todayDayNumber, cycleStartYear and weekdays respect Australia/Sydney', () => {
-  // 2026-11-28T14:00:00Z is 2026-11-29 01:00 AEDT in Sydney -> Day 1, cycleStartYear 2026
+test('today is found by real date in Australia/Sydney, with before and after the plan handled', () => {
+  // 2026-11-28T14:00:00Z is 2026-11-29 01:00 in Sydney -> Day 1
   const sydneyNov29 = new Date('2026-11-28T14:00:00Z');
+  assert.equal(planPhase(sydneyNov29), 'running');
   assert.equal(todayDayNumber(sydneyNov29), 1);
-  assert.equal(cycleStartYear(sydneyNov29), 2026);
-  assert.equal(entryWeekday(1, sydneyNov29), 'Sunday');
-  assert.equal(entryWeekday(3, sydneyNov29), 'Tuesday'); // 1 Dec 2026 is Tuesday
+  assert.equal(entryWeekday(1), 'Sunday');
+  assert.equal(entryLongDate(1), 'Sunday 29 November');
+  assert.equal(entryWeekday(3), 'Tuesday'); // 1 Dec 2026
 
-  // 2026-11-28T02:00:00Z is 2026-11-28 13:00 AEDT in Sydney -> Day 365, cycleStartYear 2025
-  const sydneyNov28 = new Date('2026-11-28T02:00:00Z');
-  assert.equal(todayDayNumber(sydneyNov28), 365);
-  assert.equal(cycleStartYear(sydneyNov28), 2025);
+  // 2027-11-28 in Sydney is the last day; the next morning the plan has finished
+  assert.equal(todayDayNumber(new Date('2027-11-28T02:00:00Z')), 365);
+  assert.equal(planPhase(new Date('2027-11-28T02:00:00Z')), 'running');
+  assert.equal(planPhase(new Date('2027-11-28T14:00:00Z')), 'finished');
+  assert.equal(todayDayNumber(new Date('2027-11-28T14:00:00Z')), 365);
 
-  // Leap day 2028-02-29 in Sydney maps cleanly to Day 92 (28 February)
-  const sydneyLeapDay = new Date('2028-02-29T01:00:00Z');
-  assert.equal(todayDayNumber(sydneyLeapDay), 92);
-  assert.equal(getDayEntry(todayDayNumber(sydneyLeapDay)).mmdd, '02-28');
-  // Real weekday of 1 March 2028 (Day 93) in cycle 2027–2028 is Wednesday
-  assert.equal(entryIsoDate(93, cycleStartYear(sydneyLeapDay)), '2028-03-01');
-  assert.equal(entryWeekday(93, sydneyLeapDay), 'Wednesday');
+  // Before the start: Day 1, phase "before"
+  assert.equal(planPhase(new Date('2026-11-28T02:00:00Z')), 'before');
+  assert.equal(todayDayNumber(new Date('2026-11-28T02:00:00Z')), 1);
+
+  // A leap day in 2028 is simply after the plan; nothing special to handle
+  assert.equal(planPhase(new Date('2028-02-29T01:00:00Z')), 'finished');
+
+  // Real dates: 28 February 2027 is Day 92, 1 March 2027 is Day 93 (a Monday)
+  assert.equal(getDayEntry(92).date, '2027-02-28');
+  assert.equal(getDayEntry(93).date, '2027-03-01');
+  assert.equal(entryWeekday(93), 'Monday');
 });
 
 test('passageToUsfmList converts single chapters, ranges, verse ranges, and cross-chapter ranges', () => {

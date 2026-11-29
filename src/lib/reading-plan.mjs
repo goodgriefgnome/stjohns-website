@@ -1,6 +1,4 @@
-import readingPlan from '../../imported/reading-plan.json' with { type: 'json' };
-
-export { readingPlan };
+import planData from '../../imported/reading-plans/2027.json' with { type: 'json' };
 
 export const BOOK_USFM = Object.freeze({
   'Genesis': 'GEN',
@@ -93,54 +91,57 @@ const CHAPTER_VERSES = Object.freeze({
   JHN: [51, 25, 36, 54, 47, 71, 53, 59, 41, 42, 57, 50, 38, 31, 27, 33, 26, 40, 42, 31, 25],
 });
 
-const mmddToDay = new Map(readingPlan.map(entry => [entry.mmdd, entry.day]));
-const dayToEntry = new Map(readingPlan.map(entry => [entry.day, entry]));
-
-const sydneyIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney' });
+const dateLabelFmt = new Intl.DateTimeFormat('en-AU', { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const weekdayFmt = new Intl.DateTimeFormat('en-AU', { weekday: 'long', timeZone: 'UTC' });
+const sydneyIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'Australia/Sydney' });
+
+/** One entry per day: { day, date (YYYY-MM-DD), dateLabel ("29 November"), A, B }. */
+export const readingPlan = planData.map(entry => ({
+  ...entry,
+  dateLabel: dateLabelFmt.format(new Date(`${entry.date}T00:00:00Z`)),
+}));
+
+export const planStartDate = readingPlan[0].date;
+export const planEndDate = readingPlan.at(-1).date;
+const dateToDay = new Map(readingPlan.map(entry => [entry.date, entry.day]));
+const dayToEntry = new Map(readingPlan.map(entry => [entry.day, entry]));
 
 /** Current YYYY-MM-DD in Australia/Sydney. */
 export function sydneyDateIso(now = new Date()) {
   return sydneyIso.format(now);
 }
 
-/** Plan cycle start year Y (Nov 29 Y .. Nov 28 Y+1). */
-export function cycleStartYear(now = new Date()) {
+/** Whether the plan has not started yet, is running, or has finished, on `now`'s date in Sydney. */
+export function planPhase(now = new Date()) {
   const iso = sydneyDateIso(now);
-  const year = Number(iso.slice(0, 4));
-  const mmdd = iso.slice(5);
-  return mmdd >= '11-29' ? year : year - 1;
+  if (iso < planStartDate) return 'before';
+  if (iso > planEndDate) return 'finished';
+  return 'running';
 }
 
-/** Maps current Australia/Sydney date to plan day 1..365 (mapping Feb 29 to Feb 28, Day 92). */
+/** Today's plan day by real date: Day 1 before the plan starts, the last day after it finishes. */
 export function todayDayNumber(now = new Date()) {
-  const mmddRaw = sydneyDateIso(now).slice(5);
-  const mmdd = mmddRaw === '02-29' ? '02-28' : mmddRaw;
-  return mmddToDay.get(mmdd) ?? 1;
+  const phase = planPhase(now);
+  if (phase === 'before') return 1;
+  if (phase === 'finished') return readingPlan.length;
+  return dateToDay.get(sydneyDateIso(now));
 }
 
-/** Returns schedule entry for day 1..365 (clamped to valid range). */
+/** Returns schedule entry for a day (clamped to the plan's first and last day). */
 export function getDayEntry(day) {
   const clamped = Math.max(1, Math.min(readingPlan.length, Math.trunc(Number(day) || 1)));
   return dayToEntry.get(clamped) ?? readingPlan[0];
 }
 
-/** Real YYYY-MM-DD of a schedule day (1..365) within a cycle starting in `startYear`. */
-export function entryIsoDate(day, startYear) {
+/** Weekday name (e.g. "Tuesday") of a plan day. */
+export function entryWeekday(day) {
+  return weekdayFmt.format(new Date(`${getDayEntry(day).date}T00:00:00Z`));
+}
+
+/** "Sunday 29 November" for a plan day. */
+export function entryLongDate(day) {
   const entry = getDayEntry(day);
-  const year = entry.day <= 33 ? startYear : startYear + 1;
-  return `${year}-${entry.mmdd}`;
-}
-
-/** Calendar month key YYYY-MM of a schedule day within a cycle starting in `startYear`. */
-export function entryMonthKey(day, startYear) {
-  return entryIsoDate(day, startYear).slice(0, 7);
-}
-
-/** Real weekday name (e.g. "Tuesday") for a schedule day in the cycle containing `now`. */
-export function entryWeekday(day, now = new Date()) {
-  const iso = entryIsoDate(day, cycleStartYear(now));
-  return weekdayFmt.format(new Date(`${iso}T00:00:00Z`));
+  return `${entryWeekday(day)} ${entry.dateLabel}`;
 }
 
 /** Bible Gateway address for one or more passages in the NIV (UK edition), e.g. "Genesis 1–2" becomes "Genesis 1-2". */

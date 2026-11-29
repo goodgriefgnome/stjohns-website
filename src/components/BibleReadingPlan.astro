@@ -5,7 +5,7 @@ const buildTodayDay = todayDayNumber();
 
 const noscriptMonths: { label: string; entries: typeof readingPlan }[] = [];
 for (const entry of readingPlan) {
-  const label = entry.day <= 2 ? 'November (29–30)' : entry.mmdd.startsWith('11-') ? 'November (1–28)' : entry.dateLabel.split(' ')[1];
+  const label = entry.day <= 2 ? 'November (29–30)' : entry.date.slice(5, 7) === '11' ? 'November (1–28)' : entry.dateLabel.split(' ')[1];
   const last = noscriptMonths.at(-1);
   if (last?.label === label) last.entries.push(entry);
   else noscriptMonths.push({ label, entries: [entry] });

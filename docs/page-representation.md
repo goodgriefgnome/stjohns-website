@@ -17,7 +17,7 @@ The architecture spec calls for ordinary Astro components, typed reusable layout
 | `/our-team` | Markdown page with one alternating image-and-text section per person. Email buttons use inbox tokens such as `{{richardg.email}}`. |
 | `/what-is-christianity` | Markdown article with blockquotes. |
 | `/sermons` | Authored podcast link and a listing composed from sermon records. |
-| `/bible-reading-plan` | MDX page with the interactive daily Bible reading plan component (`BibleReadingPlan.astro`) backed by `imported/reading-plan.json`. |
+| `/bible-reading-plan` | MDX page with the interactive daily Bible reading plan component (`BibleReadingPlan.astro`) backed by `imported/reading-plans/2027.json`. |
 | `/christianity-art--culture` | Markdown essay and artwork attribution. |
 | `/music-ministry` | Authored ministry and choir information with the existing signup action. |
 | `/concert-series` | Authored series introduction and mailing list action. The annual programme renders from dated records, including past concerts. The homepage calendar has its own captured window. |

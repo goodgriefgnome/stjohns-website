@@ -9,11 +9,12 @@ import {
   type TranslationCode,
 } from './bible-text';
 import {
+  entryLongDate,
   entryWeekday,
+  planPhase,
   bibleGatewayUrl,
   getDayEntry,
   readingPlan,
-  sydneyDateIso,
   todayDayNumber,
 } from './reading-plan.mjs';
 
@@ -36,7 +37,7 @@ function loadPrefs(): Prefs | null {
 
 export function initReadingPlan(root: HTMLElement): void {
   const now = new Date();
-  const todayIso = sydneyDateIso(now);
+  const phase = planPhase(now);
   const todayDay = todayDayNumber(now);
 
   const saved = loadPrefs();
@@ -53,6 +54,8 @@ export function initReadingPlan(root: HTMLElement): void {
     draftVersion: (saved?.version ?? 'A') as Version,
     startChoice: (saved ? 'keep' : 'day1') as StartChoice,
     viewingDay: startDay,
+    // Calendar mode after the plan's last day: say it has finished and show no passages.
+    pastEnd: phase === 'finished' && saved?.mode === 'today',
   };
 
   const savePrefs = () => {
@@ -89,11 +92,12 @@ export function initReadingPlan(root: HTMLElement): void {
     const next = entry.day < readingPlan.length ? getDayEntry(entry.day + 1) : null;
     const readings: string[] = entry[state.version];
     const isBm = state.mode === 'bookmark';
+    const pastEnd = !isBm && state.pastEnd;
     const trans = state.userTrans ?? getDefaultTranslation();
 
     const weekdayEl = q('[data-weekday]');
-    weekdayEl.hidden = isBm;
-    weekdayEl.textContent = isBm ? '' : entryWeekday(entry.day, now);
+    weekdayEl.hidden = isBm || state.pastEnd;
+    weekdayEl.textContent = isBm ? '' : entryWeekday(entry.day);
     q('[data-ver-label]').textContent = `Version ${state.version}`;
     q('[data-trans-code]').textContent = trans;
     const transMenu = q<HTMLDetailsElement>('[data-trans-menu]');
@@ -102,15 +106,21 @@ export function initReadingPlan(root: HTMLElement): void {
     q('[data-trans-list]').innerHTML = HAS_BIBLE_KEY
       ? TRANSLATION_CODES.map(code => `<button type="button" data-pick-trans="${code}"><span>${code}</span><span aria-hidden="true">${code === trans ? '✓' : ''}</span></button>`).join('')
       : `<a href="${escapeHtml(bibleGatewayUrl(readings))}" target="_blank" rel="noopener">NIV, on Bible Gateway ↗</a>`;
-    q('[data-heading]').textContent = isBm ? `Day ${entry.day}` : entry.dateLabel;
+    q('[data-heading]').textContent = isBm ? `Day ${entry.day}` : pastEnd ? 'Plan finished' : entry.dateLabel;
 
     const prevBtn = q<HTMLButtonElement>('[data-prev-btn]');
     const nextBtn = q<HTMLButtonElement>('[data-next-btn]');
     prevBtn.disabled = !prev; prevBtn.dataset.viewDay = prev ? String(prev.day) : '';
-    nextBtn.disabled = !next; nextBtn.dataset.viewDay = next ? String(next.day) : '';
+    nextBtn.disabled = !next || pastEnd; nextBtn.dataset.viewDay = next ? String(next.day) : '';
 
     const noticeEl = q('[data-notice]');
-    if (!isBm && entry.day !== todayDay) {
+    if (pastEnd) {
+      noticeEl.hidden = false;
+      noticeEl.textContent = `This year’s plan finished on ${getDayEntry(readingPlan.length).dateLabel}. The next one is coming.`;
+    } else if (!isBm && phase === 'before' && entry.day === 1) {
+      noticeEl.hidden = false;
+      noticeEl.textContent = `The plan starts ${entryLongDate(1)}.`;
+    } else if (!isBm && entry.day !== todayDay) {
       noticeEl.hidden = false;
       noticeEl.innerHTML = `<button type="button" class="quiet-link rp-btn-link" data-view-day="${todayDay}">Back to today</button>`;
     } else {
@@ -118,6 +128,15 @@ export function initReadingPlan(root: HTMLElement): void {
       noticeEl.innerHTML = '';
     }
 
+    q('[data-toc]').hidden = pastEnd;
+    q('[data-attribution]').hidden = pastEnd;
+    if (pastEnd) {
+      q('[data-toc]').innerHTML = '';
+      q('[data-passages]').innerHTML = '';
+      q('[data-foot]').innerHTML = '';
+      ++reqCounter;
+      return;
+    }
     q('[data-toc]').innerHTML = readings.map((r, i) => `<a href="#passage-${i}" data-scroll-passage="passage-${i}">${escapeHtml(r)}</a>`).join('');
     q('[data-passages]').innerHTML = readings.map((r, i) => `<article class="rp-passage" id="passage-${i}"><h3>${escapeHtml(r)}</h3><div class="passage-body" data-passage-idx="${i}"><p class="rp-loading">Loading passage…</p></div></article>`).join('');
 
@@ -187,6 +206,7 @@ export function initReadingPlan(root: HTMLElement): void {
         else if (state.startChoice === 'today') state.bookmarkDay = todayDay;
         state.viewingDay = state.bookmarkDay;
       } else state.viewingDay = todayDay;
+      state.pastEnd = phase === 'finished' && state.mode === 'today';
       state.hasSavedBefore = true;
       savePrefs(); state.screen = 'reader';
       render(); scrollTop(); return;
@@ -205,6 +225,7 @@ export function initReadingPlan(root: HTMLElement): void {
     const viewBtn = t.closest<HTMLButtonElement>('[data-view-day]');
     if (viewBtn?.dataset.viewDay) {
       state.viewingDay = clampDay(viewBtn.dataset.viewDay);
+      state.pastEnd = false;
       // In own-pace mode every move is the place to open to next time.
       if (state.mode === 'bookmark') { state.bookmarkDay = state.viewingDay; savePrefs(); }
       render(); scrollTop(true); return;
