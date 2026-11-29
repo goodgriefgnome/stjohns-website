@@ -3,17 +3,15 @@
    Astro's component styles only reach pages that render the component.
    Local CSS variables (set inside the rules below):
    --thumb-width   width of a series' thumbnail: small on narrow sections, bigger on wide ones
-   --pill-leading  line height of chips and suggestion pills; also sets the reserved suggestion strip height
    --input-basis   the search field's preferred width beside chips
    --input-min     narrowest the search field gets before it wraps under the chips
    --clear-size    the clear (×) button's square, fitting inside the search box padding
-   --strip-height  reserved one-row height of the suggestion strip, derived from pill font, leading, padding and borders
+   --strip-height  reserved one-row height of the suggestion strip, derived from pill font, line height, padding and borders
    --chip-tint     how much of the section's accent colour tints a chip's background
    --icon-drop     how far a Font Awesome SVG sits below the text baseline (matches .icon in icon.css) */
 
 /* Search bar, inline facet chips, clear button, and single-row suggestion strip. */
 .archive-search-shell {
-  --pill-leading: 1.4;
   position: relative;
 }
 .archive-search-box {
@@ -95,7 +93,7 @@
   color: var(--text-default);
   font: inherit;
   font-size: var(--font-small);
-  line-height: var(--pill-leading);
+  line-height: var(--leading-body);
 }
 .archive-chip {
   --chip-tint: 20%;
@@ -114,7 +112,7 @@
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  line-height: 1;
+  line-height: var(--leading-none);
 }
 .archive-chip-remove:hover, .archive-clear-btn:hover {
   color: var(--text-default);
@@ -134,7 +132,7 @@
 /* Suggestion strip: one permanently reserved row under the box, so nothing moves when suggestions come and go.
    The gap below it (--space-md) separates it from the list. */
 .archive-suggestions {
-  --strip-height: calc(var(--font-small) * var(--pill-leading) + 2 * var(--space-3xs) + 2 * var(--line-thin));
+  --strip-height: calc(var(--font-small) * var(--leading-body) + 2 * var(--space-3xs) + 2 * var(--line-thin));
   display: flex;
   flex-wrap: nowrap;
   gap: var(--space-2xs);

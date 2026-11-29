@@ -161,7 +161,7 @@ const logo = withBase(home ? '/media/logo-white.webp' : '/media/logo-dark.webp')
     visibility: hidden;
     clip-path: inset(50%);
   }
-  .desktop-nav :global(> a), .desktop-nav :global(summary) { position: relative; text-decoration: none; line-height: 1; }
+  .desktop-nav :global(> a), .desktop-nav :global(summary) { position: relative; text-decoration: none; line-height: var(--leading-none); }
   .desktop-nav :global(details) { position: relative; }
   nav :global(summary) { list-style: none; }
   nav :global(summary::-webkit-details-marker) { display: none; }
@@ -211,7 +211,7 @@ const logo = withBase(home ? '/media/logo-white.webp' : '/media/logo-dark.webp')
     padding: var(--space-sm) var(--space-md);
     border-radius: var(--radius-md);
     font-size: var(--font-small);
-    line-height: 1.4;
+    line-height: var(--leading-body);
     overflow-wrap: break-word;
     hyphens: auto;
     text-decoration: none;
@@ -299,7 +299,7 @@ const logo = withBase(home ? '/media/logo-white.webp' : '/media/logo-dark.webp')
     display: block;
     padding: var(--space-2xs) 0;
     margin-bottom: var(--space-2xs);
-    line-height: 1;
+    line-height: var(--leading-none);
     text-decoration: none;
   }
   .overlay-nav :global(summary) { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); }
@@ -315,7 +315,7 @@ const logo = withBase(home ? '/media/logo-white.webp' : '/media/logo-dark.webp')
   }
   .overlay-nav :global(details[open] > summary::after) { transform: scaleY(-1); }
   .overlay-nav :global(ul) { margin: 0 0 var(--space-2xs); padding: 0 0 0 var(--space-xl); list-style: none; }
-  .overlay-nav :global(li a) { display: block; padding-block: var(--space-2xs); margin-bottom: var(--space-2xs); font-size: var(--font-small); line-height: 1; text-decoration: none; }
+  .overlay-nav :global(li a) { display: block; padding-block: var(--space-2xs); margin-bottom: var(--space-2xs); font-size: var(--font-small); line-height: var(--leading-none); text-decoration: none; }
 
   /* Closing fades the dropdown out where the browser supports animating <details> content. */
   .desktop-nav :global(details)::details-content {

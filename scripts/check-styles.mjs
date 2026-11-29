@@ -128,6 +128,9 @@ for (const file of [...allFiles('theme'), ...allFiles('src')]) {
       const [, prop, value] = m;
       if (name !== 'tokens.css' && COLOUR.test(value.replace(/var\([^)]*\)/g, ''))) problems.push(`${where(m.index)}: raw colour in "${prop}: ${value.trim()}" (colours live in tokens.css)`);
       const rawValue = value.trim();
+      if (/(^|-)line-height$/.test(prop) && name !== 'tokens.css' && name !== 'roles.css' && /^-?[\d.]/.test(rawValue)) {
+        problems.push(`${where(m.index)}: raw line height "${prop}: ${rawValue}" should use var(--leading-body), var(--leading-heading) or var(--leading-none) (the numbers live in roles.css)`);
+      }
       if (/^font-(size|weight)$/.test(prop) && name !== 'tokens.css' && name !== 'roles.css' && !/^(inherit|1em|var\(--(font|weight)-[\w-]+\))$/.test(rawValue)) {
         problems.push(`${where(m.index)}: "${prop}: ${rawValue}" should use a --font-* or --weight-* role`);
       }

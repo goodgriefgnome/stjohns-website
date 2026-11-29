@@ -8,7 +8,7 @@
   font-style: normal;
   font-size: var(--font-button);
   font-weight: var(--weight-button);
-  line-height: 1.6;
+  line-height: var(--leading-body);
   text-decoration: none;
 }
 .action-filled {

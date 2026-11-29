@@ -11,7 +11,7 @@
   :root {
     font-family: Inter, system-ui, sans-serif;
     font-size: var(--font-small);
-    line-height: 1.6;
+    line-height: var(--leading-body);
     color: var(--text-default);
     background: var(--paper);
   }

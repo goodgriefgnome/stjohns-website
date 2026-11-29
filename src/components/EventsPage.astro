@@ -114,7 +114,7 @@ const seen = new Set<string>();
   .calendar-month { flex: 0 0 100%; scroll-snap-align: start; }
   .calendar-header { display: flex; justify-content: space-between; align-items: center; height: var(--cell); margin-bottom: var(--space-2xs); }
   .calendar-header p { margin: 0; font-weight: var(--weight-strong); }
-  .calendar-header :is(a, span) { display: grid; place-items: center; min-width: var(--tap-target); height: var(--cell); font-size: var(--font-h3); line-height: 1; text-decoration: none; }
+  .calendar-header :is(a, span) { display: grid; place-items: center; min-width: var(--tap-target); height: var(--cell); font-size: var(--font-h3); line-height: var(--leading-none); text-decoration: none; }
   .calendar-header span { opacity: .35; }
   .weekdays, .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: var(--font-label); }
   .weekdays { height: var(--space-lg); font-weight: var(--weight-label); }

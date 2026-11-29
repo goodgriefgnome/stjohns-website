@@ -153,7 +153,7 @@ for (const entry of readingPlan) {
   .rp-card:hover { background: var(--mist); }
   .rp-card[aria-pressed='true'] { background: var(--mist); border-color: var(--text-default); box-shadow: inset 0 0 0 var(--line-thin) var(--text-default); }
   .rp-card-title { display: inline-flex; align-items: center; gap: var(--space-2xs); font-size: var(--font-button); font-weight: var(--weight-strong); color: var(--text-default); }
-  .rp-card-desc { font-size: var(--font-label); color: var(--text-muted); line-height: 1.5; }
+  .rp-card-desc { font-size: var(--font-label); color: var(--text-muted); line-height: var(--leading-body); }
   .rp-subpanel { margin-top: var(--space-sm); padding: var(--space-md); background: var(--mist); border-left: var(--line-thick) solid var(--accent); }
   .rp-subpanel > .label { margin: 0; }
   .rp-radios { display: grid; gap: var(--space-2xs); margin-top: var(--space-2xs); }
@@ -173,11 +173,11 @@ for (const entry of readingPlan) {
   .rp-head-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
   .rp-day-heading { margin: 0; }
   .rp-trigger { display: inline-flex; align-items: center; gap: var(--space-2xs); background: transparent; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-  .rp-caret { font-size: var(--font-body); color: var(--text-muted); line-height: 1; transition: transform var(--pressed-time) var(--ease-live); }
+  .rp-caret { font-size: var(--font-body); color: var(--text-muted); line-height: var(--leading-none); transition: transform var(--pressed-time) var(--ease-live); }
   @media (prefers-reduced-motion: reduce) { .rp-caret { transition: none; } }
   .rp-trigger[aria-expanded='true'] .rp-caret { transform: rotate(180deg); }
   .rp-arrows { display: inline-flex; align-items: center; gap: var(--space-3xs); }
-  .rp-arrows button { display: grid; place-items: center; min-width: var(--tap-target); min-height: var(--tap-target); padding: 0; background: transparent; border: 0; color: var(--text-default); font-family: inherit; font-size: var(--font-h3); line-height: 1; cursor: pointer; }
+  .rp-arrows button { display: grid; place-items: center; min-width: var(--tap-target); min-height: var(--tap-target); padding: 0; background: transparent; border: 0; color: var(--text-default); font-family: inherit; font-size: var(--font-h3); line-height: var(--leading-none); cursor: pointer; }
   .rp-arrows button:disabled { opacity: .3; cursor: default; }
 
   .rp-popover { position: absolute; top: calc(100% + var(--space-2xs)); left: 0; right: 0; z-index: 20; padding: var(--space-md); background: var(--paper); border: var(--line-thin) solid var(--border-subtle); box-shadow: var(--mini-player-shadow); }
@@ -191,7 +191,7 @@ for (const entry of readingPlan) {
   /* Mini calendar (mirrors EventsPage.astro) */
   .rp-cal-head { display: flex; justify-content: space-between; align-items: center; height: var(--cell); margin-bottom: var(--space-2xs); }
   .rp-cal-head p { margin: 0; font-size: var(--font-small); font-weight: var(--weight-strong); }
-  .rp-cal-head button { display: grid; place-items: center; min-width: var(--tap-target); height: var(--cell); padding: 0; background: transparent; border: 0; color: var(--text-default); font-family: inherit; font-size: var(--font-h3); line-height: 1; cursor: pointer; }
+  .rp-cal-head button { display: grid; place-items: center; min-width: var(--tap-target); height: var(--cell); padding: 0; background: transparent; border: 0; color: var(--text-default); font-family: inherit; font-size: var(--font-h3); line-height: var(--leading-none); cursor: pointer; }
   .rp-cal-head button:disabled { opacity: .35; cursor: default; }
   .rp-cal-weekdays, .rp-cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; font-size: var(--font-label); }
   .rp-cal-weekdays { height: var(--space-lg); font-weight: var(--weight-label); color: var(--text-muted); }
@@ -210,8 +210,8 @@ for (const entry of readingPlan) {
   .rp-passage { padding: var(--space-xl) 0; border-bottom: var(--line-thin) solid var(--border-subtle); }
   .rp-passage:first-child { padding-top: 0; }
   .rp-passage > h3 { margin: 0 0 var(--space-md); }
-  .passage-body { font-size: var(--font-body); line-height: 1.75; }
-  [data-slot='yv-bible-renderer'] { --yv-reader-font-family: inherit; --yv-reader-font-size: var(--font-body); --yv-reader-line-height: 1.6; --yv-reader-max-width: var(--reading-width); }
+  .passage-body { font-size: var(--font-body); line-height: var(--leading-body); }
+  [data-slot='yv-bible-renderer'] { --yv-reader-font-family: inherit; --yv-reader-font-size: var(--font-body); --yv-reader-line-height: var(--leading-body); --yv-reader-max-width: var(--reading-width); }
   .rp-bsb-text h4 { margin: 0 0 var(--space-2xs); font-size: var(--font-small); font-weight: var(--weight-label); color: var(--text-muted); }
   .rp-bsb-text p { margin: 0 0 var(--space-sm); }
   .rp-bsb-text p:last-child, .rp-poetry:last-child { margin-bottom: 0; }
@@ -222,7 +222,7 @@ for (const entry of readingPlan) {
   .rp-loading, .rp-fallback { margin: 0; font-size: var(--font-small); color: var(--text-muted); }
   .rp-foot { margin-top: var(--space-xl); padding-top: var(--space-lg); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); }
   .rp-foot .rp-btn-link { font-size: var(--font-small); color: var(--text-muted); }
-  .rp-attribution { margin: var(--space-lg) 0 0; font-size: var(--font-label); color: var(--text-muted); line-height: 1.5; }
+  .rp-attribution { margin: var(--space-lg) 0 0; font-size: var(--font-label); color: var(--text-muted); line-height: var(--leading-body); }
   .rp-ns-list { margin: 0; display: grid; gap: var(--space-2xs); }
   .rp-ns-row { display: grid; gap: var(--space-3xs); padding-block: var(--space-2xs); border-top: var(--line-thin) solid var(--border-subtle); font-size: var(--font-small); }
   .reading-plan [hidden] { display: none; }

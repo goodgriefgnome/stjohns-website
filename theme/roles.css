@@ -74,6 +74,10 @@
 
   /* How tightly a heading's lines are spaced (a multiple of its font size). */
   --leading-heading: 1.1;
+  /* Space given to each line of ordinary text, buttons and small interface items. */
+  --leading-body: 1.5;
+  /* For icon-only buttons and single-line labels whose box should hug the text. */
+  --leading-none: 1;
   /* Tight letter spacing for headings. */
   --letter-spacing-heading: -.02em;
   /* Wide letter spacing for small capital labels. */
