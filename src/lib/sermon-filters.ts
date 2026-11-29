@@ -53,16 +53,15 @@ export function startSermonFilters(archive: HTMLElement) {
   ].map(s => archive.querySelector(s)) as [HTMLElement, HTMLElement, HTMLElement, HTMLInputElement, HTMLButtonElement, HTMLElement, HTMLElement];
   if (!shell || !box || !tokens || !input || !clearBtn || !popover || !empty) return;
 
-  // Derive series slugs, facets, searchable terms, and keywords directly from the rendered list.
+  // Read series slugs, facets, searchable terms, and keywords from each row's data-* attributes (not its visible text).
   const seriesToSlug = new Map<string, string>(), kwTexts: string[] = [];
   const rowsByGroup = [...archive.querySelectorAll<HTMLElement>('.archive-series')].map(group => {
-    const slug = group.dataset.seriesGroup ?? '', series = group.querySelector('.archive-strip > span')?.textContent ?? '';
-    if (series && slug) seriesToSlug.set(series, slug);
+    const slug = group.dataset.seriesGroup ?? '';
     const records = [...group.querySelectorAll<HTMLElement>('li')].map(row => {
-      const { preacher = '', book = '', year = '', search = '' } = row.dataset;
-      const meta = row.querySelector('.sermon-meta')?.textContent ?? '';
+      const { preacher = '', book = '', year = '', search = '', passage = '', seriesName: series = '' } = row.dataset;
+      if (series && slug) seriesToSlug.set(series, slug);
       kwTexts.push(`${search} ${series}`);
-      return { el: row, series, preacher, book, year, terms: splitTerms(`${search} ${meta} ${series} ${year}`), kw: keywordsForSermon(search, series) };
+      return { el: row, series, preacher, book, year, terms: splitTerms(`${search} ${passage} ${preacher} ${series} ${year}`), kw: keywordsForSermon(search, series) };
     });
     return { group, records };
   });

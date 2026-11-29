@@ -18,6 +18,8 @@ const { sermons, underSeries = false } = Astro.props;
     <li
       data-slug={sermon.slug}
       data-series={seriesSlug(sermon.series)}
+      data-series-name={sermon.series}
+      data-passage={sermon.scripture}
       data-preacher={sermon.preacher}
       data-book={bookOf(sermon.scripture)}
       data-year={sermon.date.slice(0, 4)}
