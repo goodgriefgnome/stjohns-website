@@ -1,5 +1,5 @@
 import { ApiClient, BibleClient } from '@youversion/platform-core';
-import { passageToUsfmList } from './reading-plan.mjs';
+import { bibleGatewayUrl, passageToUsfmList } from './reading-plan.mjs';
 
 export type TranslationCode = 'NIV' | 'NASB' | 'BSB';
 
@@ -20,6 +20,9 @@ export const TRANSLATIONS: Record<TranslationCode, { versionId: number; attribut
 
 export const TRANSLATION_CODES: TranslationCode[] = ['NIV', 'NASB', 'BSB'];
 const APP_KEY = (import.meta.env.PUBLIC_YOUVERSION_APP_KEY ?? '').trim();
+
+/** True when a YouVersion key is set, so NIV and NASB text can be shown on the page. */
+export const HAS_BIBLE_KEY = Boolean(APP_KEY);
 
 export const getDefaultTranslation = (): TranslationCode => (APP_KEY ? 'NIV' : 'BSB');
 export const isTranslationCode = (v: unknown): v is TranslationCode => v === 'NIV' || v === 'NASB' || v === 'BSB';
@@ -189,9 +192,8 @@ export async function loadPassageDisplay(ref: string, trans: TranslationCode): P
       containerAttributes: parts.find(p => p.containerAttributes)?.containerAttributes,
     };
   } catch {
-    const href = `https://www.bible.com/bible/${meta.versionId}/${encodeURIComponent(usfmList[0])}.${trans}`;
     return {
-      html: `<p class="rp-fallback"><a class="quiet-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Read ${escapeHtml(ref)} (${escapeHtml(trans)}) on YouVersion →</a></p>`,
+      html: `<p class="rp-fallback"><a class="quiet-link" href="${escapeHtml(bibleGatewayUrl(ref))}" target="_blank" rel="noopener">Read ${escapeHtml(ref)} on Bible Gateway (NIV) ↗</a></p>`,
       attribution: meta.attribution,
     };
   }

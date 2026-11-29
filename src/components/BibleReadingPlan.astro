@@ -1,5 +1,4 @@
 ---
-import { TRANSLATION_CODES } from '../lib/bible-text';
 import { readingPlan, todayDayNumber } from '../lib/reading-plan.mjs';
 
 const buildTodayDay = todayDayNumber();
@@ -66,12 +65,10 @@ for (const entry of readingPlan) {
       <div class="rp-meta-right">
         <span data-ver-label>Version A</span>
         <span aria-hidden="true">·</span>
-        <span class="rp-trans-wrap">
-          <select class="quiet-link rp-trans-select" aria-label="Bible translation" data-trans-select>
-            {TRANSLATION_CODES.map(code => <option value={code}>{code}</option>)}
-          </select>
-          <span class="rp-trans-caret" aria-hidden="true">▾</span>
-        </span>
+        <details class="rp-trans" data-trans-menu>
+          <summary class="quiet-link" aria-label="Bible text"><span data-trans-code>BSB</span> ▾</summary>
+          <div class="rp-trans-list" data-trans-list></div>
+        </details>
         <span aria-hidden="true">·</span>
         <button type="button" class="quiet-link rp-btn-link" data-open-settings>Settings</button>
       </div>
@@ -151,10 +148,13 @@ for (const entry of readingPlan) {
   .rp-meta-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2xs); margin-bottom: var(--space-3xs); }
   .rp-weekday { margin: 0; }
   .rp-meta-right { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2xs); margin-left: auto; font-size: var(--font-label); color: var(--text-muted); }
-  .rp-trans-wrap { position: relative; display: inline-flex; align-items: baseline; }
-  .rp-trans-select { appearance: none; -webkit-appearance: none; field-sizing: content; background: transparent; border: 0; padding: 0 calc(var(--space-2xs) + var(--space-3xs)) 0 0; margin: 0; font: inherit; font-size: var(--font-label); color: inherit; text-decoration-line: underline; text-underline-offset: var(--underline-offset); cursor: pointer; }
-  .rp-trans-caret { position: absolute; right: 0; top: 50%; transform: translateY(-50%); pointer-events: none; }
-  .rp-meta-right .rp-btn-link:hover, .rp-trans-select:hover, .rp-notice .rp-btn-link:hover, .rp-foot .rp-btn-link:hover { color: var(--text-default); }
+  .rp-trans { position: relative; }
+  .rp-trans > summary { list-style: none; cursor: pointer; }
+  .rp-trans > summary::-webkit-details-marker { display: none; }
+  .rp-trans-list { position: absolute; top: calc(100% + var(--space-2xs)); right: 0; z-index: var(--layer-popover); display: grid; min-width: max-content; padding: var(--space-2xs) 0; background: var(--section-bg); border: var(--line-thin) solid var(--border-subtle); box-shadow: var(--float-shadow); color: var(--text-default); font-size: var(--font-small); }
+  .rp-trans-list a, .rp-trans-list button { display: flex; justify-content: space-between; gap: var(--space-md); padding: var(--space-2xs) var(--space-md); text-align: left; text-decoration: none; }
+  .rp-trans-list a:hover, .rp-trans-list button:hover { background: var(--hover-tint); }
+  .rp-meta-right .rp-btn-link:hover, .rp-notice .rp-btn-link:hover, .rp-foot .rp-btn-link:hover { color: var(--text-default); }
 
   .rp-head-row { position: relative; display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); }
   .rp-day-heading { margin: 0; }

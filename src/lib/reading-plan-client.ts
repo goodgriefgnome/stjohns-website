@@ -1,13 +1,16 @@
 import {
   escapeHtml,
+  HAS_BIBLE_KEY,
   getDefaultTranslation,
   isTranslationCode,
   loadPassageDisplay,
   TRANSLATIONS,
+  TRANSLATION_CODES,
   type TranslationCode,
 } from './bible-text';
 import {
   entryWeekday,
+  bibleGatewayUrl,
   getDayEntry,
   readingPlan,
   sydneyDateIso,
@@ -92,7 +95,13 @@ export function initReadingPlan(root: HTMLElement): void {
     weekdayEl.hidden = isBm;
     weekdayEl.textContent = isBm ? '' : entryWeekday(entry.day, now);
     q('[data-ver-label]').textContent = `Version ${state.version}`;
-    q<HTMLSelectElement>('[data-trans-select]').value = trans;
+    q('[data-trans-code]').textContent = trans;
+    const transMenu = q<HTMLDetailsElement>('[data-trans-menu]');
+    transMenu.open = false;
+    // With a YouVersion key the menu switches the text; without one it links to the day's readings in the NIV.
+    q('[data-trans-list]').innerHTML = HAS_BIBLE_KEY
+      ? TRANSLATION_CODES.map(code => `<button type="button" data-pick-trans="${code}"><span>${code}</span><span aria-hidden="true">${code === trans ? '✓' : ''}</span></button>`).join('')
+      : `<a href="${escapeHtml(bibleGatewayUrl(readings))}" target="_blank" rel="noopener">NIV, on Bible Gateway ↗</a>`;
     q('[data-heading]').textContent = isBm ? `Day ${entry.day}` : entry.dateLabel;
 
     const prevBtn = q<HTMLButtonElement>('[data-prev-btn]');
@@ -154,15 +163,18 @@ export function initReadingPlan(root: HTMLElement): void {
     const t = e.target as HTMLElement;
     if (t instanceof HTMLInputElement && t.name === 'rp-start') {
       state.startChoice = t.value as StartChoice;
-    } else if (t instanceof HTMLSelectElement && t.matches('[data-trans-select]') && isTranslationCode(t.value)) {
-      state.userTrans = t.value;
-      if (state.hasSavedBefore) savePrefs();
-      syncReader();
     }
   });
 
   root.addEventListener('click', e => {
     const t = e.target as Element;
+    const transBtn = t.closest<HTMLButtonElement>('[data-pick-trans]');
+    if (transBtn && isTranslationCode(transBtn.dataset.pickTrans)) {
+      state.userTrans = transBtn.dataset.pickTrans;
+      if (state.hasSavedBefore) savePrefs();
+      syncReader();
+      return;
+    }
     const modeBtn = t.closest<HTMLButtonElement>('[data-setup-mode]');
     if (modeBtn) { state.draftMode = modeBtn.dataset.setupMode as Mode; syncSetup(); return; }
     const verBtn = t.closest<HTMLButtonElement>('[data-setup-ver]');
@@ -203,6 +215,18 @@ export function initReadingPlan(root: HTMLElement): void {
       document.getElementById(jump.dataset.scrollPassage)?.scrollIntoView({
         behavior: matchMedia('(prefers-reduced-motion: no-preference)').matches ? 'smooth' : 'auto',
       });
+    }
+  });
+
+  // Close the translation menu on a tap outside it and on Escape (focus goes back to its button).
+  const transMenu = q<HTMLDetailsElement>('[data-trans-menu]');
+  document.addEventListener('click', e => {
+    if (transMenu.open && !e.composedPath().includes(transMenu)) transMenu.open = false;
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && transMenu.open) {
+      transMenu.open = false;
+      transMenu.querySelector('summary')?.focus();
     }
   });
 

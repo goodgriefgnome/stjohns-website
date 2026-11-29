@@ -4,6 +4,7 @@ import { isValidStructuralUsfmReference } from '@youversion/platform-core';
 import {
   cycleStartYear,
   entryIsoDate,
+  bibleGatewayUrl,
   entryWeekday,
   getDayEntry,
   passageToUsfmList,
@@ -175,4 +176,15 @@ test('every passage across all 365 days in Version A and Version B resolves to v
 
   assert.ok(totalPassages > 2500);
   assert.ok(totalSegments > 2900);
+});
+
+test('bibleGatewayUrl joins passages with "; ", turns en dashes into hyphens and asks for NIVUK', () => {
+  assert.equal(
+    bibleGatewayUrl(['Genesis 1–2', 'Psalms 1', 'John 1:1–18']),
+    'https://www.biblegateway.com/passage/?search=Genesis%201-2%3B%20Psalms%201%3B%20John%201%3A1-18&version=NIVUK',
+  );
+  assert.equal(
+    bibleGatewayUrl('1 Kings 17–18'),
+    'https://www.biblegateway.com/passage/?search=1%20Kings%2017-18&version=NIVUK',
+  );
 });
