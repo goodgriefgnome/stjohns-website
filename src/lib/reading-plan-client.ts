@@ -112,13 +112,10 @@ export function initReadingPlan(root: HTMLElement): void {
     q('[data-toc]').innerHTML = readings.map((r, i) => `<a href="#passage-${i}" data-scroll-passage="passage-${i}">${escapeHtml(r)}</a>`).join('');
     q('[data-passages]').innerHTML = readings.map((r, i) => `<article class="rp-passage" id="passage-${i}"><h3>${escapeHtml(r)}</h3><div class="passage-body" data-passage-idx="${i}"><p class="rp-loading">Loading passage…</p></div></article>`).join('');
 
-    const leftFoot = prev
-      ? `<button type="button" class="quiet-link rp-btn-link" data-view-day="${prev.day}">← ${isBm ? `Day ${prev.day}` : escapeHtml(prev.dateLabel)}</button>`
-      : '<span></span>';
-    const rightFoot = !isBm && next
-      ? `<button type="button" class="quiet-link rp-btn-link" data-view-day="${next.day}">${escapeHtml(next.dateLabel)} →</button>`
-      : '<span></span>';
-    q('[data-foot]').innerHTML = `${leftFoot}${rightFoot}`;
+    // Own-pace mode ends each reading with one button to the next day; calendar mode ends with the passages.
+    q('[data-foot]').innerHTML = isBm && next
+      ? `<button type="button" class="action action-filled rp-end-button" data-view-day="${next.day}">On to Day ${next.day} →</button>`
+      : '';
 
     const attrEl = q('[data-attribution]');
     attrEl.textContent = TRANSLATIONS[trans].attribution;
