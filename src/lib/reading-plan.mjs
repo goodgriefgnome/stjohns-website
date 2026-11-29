@@ -240,3 +240,10 @@ export function passageToUsfmList(ref) {
 
   throw new Error(`Unrecognized passage format in "${ref}"`);
 }
+
+/** The three lines of a date tile for a plan day: weekday, day of the month, month ("Thu", "3", "Dec"). */
+export function entryTile(day) {
+  const date = new Date(`${getDayEntry(day).date}T00:00:00Z`);
+  const part = options => new Intl.DateTimeFormat('en-AU', { ...options, timeZone: 'UTC' }).format(date);
+  return { top: part({ weekday: 'short' }), big: part({ day: 'numeric' }), bottom: part({ month: 'short' }) };
+}

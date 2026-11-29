@@ -1,0 +1,100 @@
+---
+import { withBase } from '../lib/base-path.mjs';
+import { entryTile, getDayEntry, todayDayNumber } from '../lib/reading-plan.mjs';
+
+// The home page's "Today's Bible reading" box. The page is built showing today's readings (Version A, calendar mode) so it is right without JavaScript.
+// The script below then reads the reader's saved choice (the same one the reading plan page keeps) and swaps in their version and, in own-pace mode, their day.
+const day = todayDayNumber();
+const tile = entryTile(day);
+const readings: string[] = getDayEntry(day).A;
+---
+<div class="home-reading" data-home-reading>
+  <div class="tile" aria-hidden="true">
+    <span class="small" data-tile-top>{tile.top}</span>
+    <span class="big" data-tile-big>{tile.big}</span>
+    <span class="small" data-tile-bottom>{tile.bottom}</span>
+  </div>
+  <div class="body">
+    <h3 data-title>Today’s Bible reading</h3>
+    <ul class="readings" role="list" data-readings>{readings.map(reading => <li>{reading}</li>)}</ul>
+    <p><a class="action action-bar" href={withBase('/bible-reading-plan')} data-link>Reading plan</a></p>
+  </div>
+</div>
+
+<script>
+  import { entryTile, getDayEntry, readingPlan, todayDayNumber } from '../lib/reading-plan.mjs';
+
+  const STORAGE_KEY = 'stjohns_reading_plan_v1';
+  let saved: { mode?: string; version?: string; bookmarkDay?: number } | null = null;
+  try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null'); } catch {}
+  const version = saved?.version === 'B' ? 'B' : 'A';
+  const ownPace = saved?.mode === 'bookmark';
+  const day = ownPace ? Math.max(1, Math.min(readingPlan.length, Math.trunc(Number(saved?.bookmarkDay)) || 1)) : todayDayNumber();
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-home-reading]')) {
+    const set = (selector: string, text: string) => { root.querySelector(selector)!.textContent = text; };
+    if (ownPace) {
+      set('[data-tile-top]', 'Day');
+      set('[data-tile-big]', String(day));
+      set('[data-tile-bottom]', `of ${readingPlan.length}`);
+      set('[data-title]', 'Your Bible reading');
+      set('[data-link]', 'Continue reading →');
+    } else {
+      const tile = entryTile(day);
+      set('[data-tile-top]', tile.top);
+      set('[data-tile-big]', tile.big);
+      set('[data-tile-bottom]', tile.bottom);
+    }
+    const list = root.querySelector('[data-readings]')!;
+    list.replaceChildren(...getDayEntry(day)[version].map((reading: string) => Object.assign(document.createElement('li'), { textContent: reading })));
+  }
+</script>
+
+<style>
+  .home-reading {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-md);
+    max-width: var(--reading-width);
+    margin-inline: auto;
+    text-align: left;
+  }
+  /* A little calendar page: weekday, day of the month, month. */
+  .tile {
+    display: grid;
+    justify-items: center;
+    align-self: start;
+    width: calc(var(--space-xl) * 2.5);
+    padding: var(--space-2xs) 0;
+    background: var(--section-text);
+    color: var(--section-bg);
+    line-height: var(--leading-heading);
+  }
+  .small {
+    font-size: var(--font-label);
+    font-weight: var(--weight-label);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-label);
+  }
+  .big {
+    font-size: var(--font-h3);
+    font-weight: var(--weight-title);
+  }
+  /* Room for four readings, so the box keeps its height when the script swaps the readings. */
+  .readings {
+    display: grid;
+    gap: var(--space-3xs);
+    align-content: start;
+    min-height: calc(4 * 1lh + 3 * var(--space-3xs));
+    margin: 0 0 var(--space-sm);
+    padding: 0;
+    list-style: none;
+    font-size: var(--font-body);
+  }
+  .body h3 {
+    margin: 0 0 var(--space-2xs);
+  }
+  .body p {
+    margin: 0;
+  }
+</style>

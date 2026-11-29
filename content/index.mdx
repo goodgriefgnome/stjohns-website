@@ -3,6 +3,7 @@ title: Home
 width: standard
 ---
 
+import HomeReadingPlan from '../src/components/HomeReadingPlan.astro';
 import EventsSummary from '../src/components/EventsSummary.astro';
 import SermonRows from '../src/components/SermonRows.astro';
 import { sermons } from '../src/lib/content';
@@ -105,6 +106,11 @@ Whether you’re struggling with your mental health, having conflict in relation
 ## Upcoming events
 
 <EventsSummary />
+
+---
+::section{palette="cream"}
+
+<HomeReadingPlan />
 
 ---
 ::banner
