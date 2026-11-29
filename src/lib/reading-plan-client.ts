@@ -101,10 +101,7 @@ export function initReadingPlan(root: HTMLElement): void {
     nextBtn.disabled = !next; nextBtn.dataset.viewDay = next ? String(next.day) : '';
 
     const noticeEl = q('[data-notice]');
-    if (isBm && entry.day !== state.bookmarkDay) {
-      noticeEl.hidden = false;
-      noticeEl.innerHTML = `<button type="button" class="quiet-link rp-btn-link" data-view-day="${state.bookmarkDay}">Back to Day ${state.bookmarkDay}</button><span aria-hidden="true">·</span><button type="button" class="quiet-link rp-btn-link" data-set-bm="${entry.day}">Bookmark Day ${entry.day}</button>`;
-    } else if (!isBm && entry.day !== todayDay) {
+    if (!isBm && entry.day !== todayDay) {
       noticeEl.hidden = false;
       noticeEl.innerHTML = `<button type="button" class="quiet-link rp-btn-link" data-view-day="${todayDay}">Back to today</button>`;
     } else {
@@ -118,11 +115,9 @@ export function initReadingPlan(root: HTMLElement): void {
     const leftFoot = prev
       ? `<button type="button" class="quiet-link rp-btn-link" data-view-day="${prev.day}">← ${isBm ? `Day ${prev.day}` : escapeHtml(prev.dateLabel)}</button>`
       : '<span></span>';
-    const rightFoot = isBm
-      ? entry.day !== state.bookmarkDay
-        ? `<button type="button" class="action action-filled" data-set-bm="${entry.day}">Bookmark Day ${entry.day}</button>`
-        : next ? `<button type="button" class="action action-filled" data-advance-bm="${next.day}">Next day →</button>` : '<span></span>'
-      : next ? `<button type="button" class="quiet-link rp-btn-link" data-view-day="${next.day}">${escapeHtml(next.dateLabel)} →</button>` : '<span></span>';
+    const rightFoot = !isBm && next
+      ? `<button type="button" class="quiet-link rp-btn-link" data-view-day="${next.day}">${escapeHtml(next.dateLabel)} →</button>`
+      : '<span></span>';
     q('[data-foot]').innerHTML = `${leftFoot}${rightFoot}`;
 
     const attrEl = q('[data-attribution]');
@@ -201,17 +196,9 @@ export function initReadingPlan(root: HTMLElement): void {
     const viewBtn = t.closest<HTMLButtonElement>('[data-view-day]');
     if (viewBtn?.dataset.viewDay) {
       state.viewingDay = clampDay(viewBtn.dataset.viewDay);
+      // In own-pace mode every move is the place to open to next time.
+      if (state.mode === 'bookmark') { state.bookmarkDay = state.viewingDay; savePrefs(); }
       render(); scrollTop(true); return;
-    }
-    const advBtn = t.closest<HTMLButtonElement>('[data-advance-bm]');
-    if (advBtn?.dataset.advanceBm) {
-      state.bookmarkDay = state.viewingDay = clampDay(advBtn.dataset.advanceBm);
-      savePrefs(); render(); scrollTop(true); return;
-    }
-    const bmBtn = t.closest<HTMLButtonElement>('[data-set-bm]');
-    if (bmBtn?.dataset.setBm) {
-      state.bookmarkDay = state.viewingDay = clampDay(bmBtn.dataset.setBm);
-      savePrefs(); render(); return;
     }
     const jump = t.closest<HTMLAnchorElement>('[data-scroll-passage]');
     if (jump?.dataset.scrollPassage) {

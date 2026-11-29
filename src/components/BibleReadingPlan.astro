@@ -1,10 +1,7 @@
 ---
-import { faBookmark } from '@fortawesome/free-solid-svg-icons';
 import { TRANSLATION_CODES } from '../lib/bible-text';
 import { readingPlan, todayDayNumber } from '../lib/reading-plan.mjs';
 
-const [w, h, , , d] = faBookmark.icon;
-const bookmarkPath = Array.isArray(d) ? d[0] : d;
 const buildTodayDay = todayDayNumber();
 
 const noscriptMonths: { label: string; entries: typeof readingPlan }[] = [];
@@ -24,8 +21,8 @@ for (const entry of readingPlan) {
       <p class="label rp-group-label">How would you like to read?</p>
       <div class="rp-cards" role="group" aria-label="How would you like to read?">
         <button type="button" class="rp-card" data-setup-mode="bookmark" aria-pressed="true">
-          <span class="rp-card-title"><span class="icon" aria-hidden="true"><svg viewBox={`0 0 ${w} ${h}`} focusable="false"><path d={bookmarkPath} /></svg></span> At my own pace</span>
-          <span class="rp-card-desc">Numbered by day, keeping your place as you go.</span>
+          <span class="rp-card-title">At my own pace</span>
+          <span class="rp-card-desc">Opens to where you left off.</span>
         </button>
         <button type="button" class="rp-card" data-setup-mode="today" aria-pressed="false">
           <span class="rp-card-title">Today’s reading</span>
