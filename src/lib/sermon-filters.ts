@@ -125,7 +125,7 @@ export function startSermonFilters(archive: HTMLElement) {
       tokens.insertBefore(el('span', { class: 'archive-chip' }, facetIcon('archive-chip-icon', chip.kind, chip.label), el('span', { class: 'archive-chip-val' }, displayVal), removeBtn), input);
     });
     clearBtn.hidden = !chips.length && !text.trim();
-    input.placeholder = chips.length ? 'Add another filter or search…' : 'Search sermons, preachers, books, series…';
+    input.placeholder = chips.length ? 'Add another filter or search…' : 'Search sermons';
 
     renderPopover();
 
