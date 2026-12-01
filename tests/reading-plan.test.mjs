@@ -63,48 +63,54 @@ test('spot-checks across every month and special PDF cases for Version A and Ver
   assert.deepEqual(byMmdd['03-21'].B, ['Leviticus 23', 'Psalms 115', 'Mark 8:22–9:1']);
   assert.deepEqual(byMmdd['03-25'].A, ['Ruth 3–4', 'Psalms 119:1–8', 'Mark 5', '2 Timothy 2']);
   assert.deepEqual(byMmdd['03-28'].B, ['Numbers 3', 'Psalms 119:25–32', 'Mark 10:46–11:11']);
+  assert.deepEqual(byMmdd['03-31'].B, ['Numbers 6', 'Psalms 119:49–56', 'Mark 12:18–44']);
 
-  // April (including Gospel rest day Apr 30)
+  // April (including 1 Samuel 29–31 & Gospel rest day Apr 30)
+  assert.deepEqual(byMmdd['04-09'].A, ['1 Samuel 29–31', 'Psalms 119:121–128', 'Luke 4', 'Hebrews 9']);
   assert.deepEqual(byMmdd['04-15'].A, ['2 Samuel 11–12', 'Psalms 119:169–176', 'Luke 10', 'James 1']);
   assert.deepEqual(byMmdd['04-30'].A, ['1 Kings 17–18', 'Psalms 134', '1 John 2']);
 
-  // May (including single-chapter epistles, May 17 blank Psalms cell, May 29–31 Luke 12 verbatim)
+  // May (including single-chapter epistles, May 17 blank Psalms cell, May 29–31 Luke 14)
   assert.deepEqual(byMmdd['05-04'].A, ['2 Kings 3–4', 'Psalms 138', 'Matthew 4', '2 John 1']);
   assert.deepEqual(byMmdd['05-05'].A, ['2 Kings 5–6', 'Psalms 139', 'Matthew 5', '3 John 1']);
   assert.deepEqual(byMmdd['05-06'].A, ['2 Kings 7–8', 'Psalms 140', 'Matthew 6', 'Jude 1']);
   assert.deepEqual(byMmdd['05-17'].A, ['1 Chronicles 5–6', 'Matthew 17', 'Revelation 10']);
   assert.deepEqual(byMmdd['05-17'].B, ['Deuteronomy 17', 'Luke 9:51–62']);
-  assert.deepEqual(byMmdd['05-29'].B, ['Deuteronomy 29', 'Proverbs 16', 'Luke 12:1–14']);
-  assert.deepEqual(byMmdd['05-30'].B, ['Deuteronomy 30', 'Proverbs 17', 'Luke 12:15–24']);
-  assert.deepEqual(byMmdd['05-31'].B, ['Deuteronomy 31', 'Proverbs 18', 'Luke 12:25–35']);
+  assert.deepEqual(byMmdd['05-29'].B, ['Deuteronomy 29', 'Proverbs 16', 'Luke 14:1–14']);
+  assert.deepEqual(byMmdd['05-30'].B, ['Deuteronomy 30', 'Proverbs 17', 'Luke 14:15–24']);
+  assert.deepEqual(byMmdd['05-31'].B, ['Deuteronomy 31', 'Proverbs 18', 'Luke 14:25–35']);
 
-  // June (Proverbs cross-chapter splits)
+  // June (Deuteronomy 33–34, Proverbs cross-chapter splits & Luke 20:20–47)
+  assert.deepEqual(byMmdd['06-02'].B, ['Deuteronomy 33–34', 'Proverbs 20', 'Luke 15:11–32']);
   assert.deepEqual(byMmdd['06-03'].A, ['2 Chronicles 11–12', 'Proverbs 21:1–22:16', 'John 5', 'Romans 4']);
-  assert.deepEqual(byMmdd['06-04'].B, ['Joshua 1', 'Proverbs 22:17–24:22', 'Luke 16:16–31']);
-  assert.deepEqual(byMmdd['06-05'].B, ['Joshua 2', 'Proverbs 24:23–34', 'Luke 17:1–19']);
+  assert.deepEqual(byMmdd['06-04'].B, ['Joshua 2', 'Proverbs 22:17–24:22', 'Luke 16:16–31']);
+  assert.deepEqual(byMmdd['06-05'].B, ['Joshua 3', 'Proverbs 24:23–34', 'Luke 17:1–19']);
+  assert.deepEqual(byMmdd['06-12'].B, ['Joshua 10', 'Proverbs 31', 'Luke 20:20–47']);
 
-  // July & August (2-reading rest days & Th ligatures in Version B)
-  assert.deepEqual(byMmdd['07-23'].B, ['1 Samuel 1', 'Psalms 42–43', '1 Thessalonians 1']);
-  assert.deepEqual(byMmdd['07-28'].B, ['1 Samuel 6', 'Psalms 48', '2 Thessalonians 1']);
+  // July & August (2-reading rest days, 1 Samuel 30–31 & Th ligatures in Version B)
+  assert.deepEqual(byMmdd['07-23'].B, ['1 Samuel 2', 'Psalms 42–43', '1 Thessalonians 1']);
+  assert.deepEqual(byMmdd['07-28'].B, ['1 Samuel 7', 'Psalms 48', '2 Thessalonians 1']);
   assert.deepEqual(byMmdd['07-30'].A, ['Song of Songs 3–4', 'Psalms 50']);
+  assert.deepEqual(byMmdd['08-20'].B, ['1 Samuel 30–31', 'Psalms 71', 'Matthew 6:19–34']);
   assert.deepEqual(byMmdd['08-28'].A, ['Isaiah 53–54', 'Psalms 79']);
 
-  // September & October (including Sep 15–20 Version B where non-existent 2 Samuel 25–30 are omitted)
-  assert.deepEqual(byMmdd['09-14'].B, ['2 Samuel 24', 'Psalms 96', 'Matthew 20:20–34']);
-  assert.deepEqual(byMmdd['09-15'].B, ['Psalms 97', 'Matthew 21:1–27']);
-  assert.deepEqual(byMmdd['09-20'].B, ['Psalms 102', 'Matthew 23']);
-  assert.deepEqual(byMmdd['09-21'].B, ['1 Kings 1', 'Psalms 103', 'Matthew 24:1–35']);
+  // September & October (2 Samuel 24 -> 1 Kings 1 transition & 1 Chronicles 1 start)
+  assert.deepEqual(byMmdd['09-13'].B, ['2 Samuel 24', 'Psalms 95', 'Matthew 20:1–19']);
+  assert.deepEqual(byMmdd['09-14'].B, ['1 Kings 1', 'Psalms 96', 'Matthew 20:20–34']);
+  assert.deepEqual(byMmdd['09-15'].B, ['1 Kings 2', 'Psalms 97', 'Matthew 21:1–27']);
+  assert.deepEqual(byMmdd['09-20'].B, ['1 Kings 7', 'Psalms 102', 'Matthew 23']);
   assert.deepEqual(byMmdd['09-30'].A, ['Lamentations 3', 'Psalms 112', 'Mark 12']);
-  assert.deepEqual(byMmdd['10-02'].B, ['1 Kings 12', 'Psalms 114', 'Matthew 27:62–28:15']);
+  assert.deepEqual(byMmdd['10-02'].B, ['1 Kings 19', 'Psalms 114', 'Matthew 27:62–28:15']);
   assert.deepEqual(byMmdd['10-29'].A, ['Daniel 7–8', 'Psalms 120', '1 John 1']);
+  assert.deepEqual(byMmdd['10-31'].B, ['1 Chronicles 1', 'Psalms 122', '1 John 2']);
 
-  // November (including Amos 1–2, 3–5, 7–9 verbatim & end of plan)
-  assert.deepEqual(byMmdd['11-08'].A, ['Amos 1–2', 'Psalms 130', 'Matthew 10', 'Revelation 2']);
-  assert.deepEqual(byMmdd['11-09'].A, ['Amos 3–5', 'Psalms 131', 'Matthew 11', 'Revelation 3']);
+  // November (Amos 1–3, 4–6, 7–9 & end of plan completing 1 Chronicles 29)
+  assert.deepEqual(byMmdd['11-08'].A, ['Amos 1–3', 'Psalms 130', 'Matthew 10', 'Revelation 2']);
+  assert.deepEqual(byMmdd['11-09'].A, ['Amos 4–6', 'Psalms 131', 'Matthew 11', 'Revelation 3']);
   assert.deepEqual(byMmdd['11-10'].A, ['Amos 7–9', 'Psalms 132', 'Matthew 12', 'Revelation 4']);
   assert.deepEqual(byMmdd['11-11'].A, ['Obadiah 1', 'Psalms 133', 'Matthew 13', 'Revelation 5']);
   assert.deepEqual(byMmdd['11-28'].A, ['Malachi 3–4', 'Psalms 150', 'Revelation 22']);
-  assert.deepEqual(byMmdd['11-28'].B, ['1 Chronicles 22', 'Psalms 150', 'Revelation 22']);
+  assert.deepEqual(byMmdd['11-28'].B, ['1 Chronicles 29', 'Psalms 150', 'Revelation 22']);
 });
 
 test('today is found by real date in Australia/Sydney, with before and after the plan handled', () => {
@@ -148,6 +154,7 @@ test('passageToUsfmList converts single chapters, ranges, verse ranges, and cros
 
   assert.deepEqual(passageToUsfmList('John 1:1–18'), ['JHN.1.1-18']);
   assert.deepEqual(passageToUsfmList('Psalms 119:1–8'), ['PSA.119.1-8']);
+  assert.deepEqual(passageToUsfmList('Mark 12:18–44'), ['MRK.12.18-44']);
   assert.deepEqual(passageToUsfmList('Mark 12:19–45'), ['MRK.12.19-44']);
 
   assert.deepEqual(passageToUsfmList('Proverbs 21:1–22:16'), ['PRO.21.1-31', 'PRO.22.1-16']);
