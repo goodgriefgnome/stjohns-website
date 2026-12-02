@@ -1,16 +1,12 @@
 import { ApiClient, BibleClient } from '@youversion/platform-core';
 import { bibleGatewayUrl, passageToUsfmList } from './reading-plan.mjs';
 
-export type TranslationCode = 'NIV' | 'NASB' | 'BSB';
+export type TranslationCode = 'NIV' | 'BSB';
 
 export const TRANSLATIONS: Record<TranslationCode, { versionId: number; attribution: string }> = {
   NIV: {
     versionId: 111,
     attribution: 'Holy Bible, New International Version®, NIV® Copyright ©1973, 1978, 1984, 2011 by Biblica, Inc.® Used by permission. All rights reserved worldwide.',
-  },
-  NASB: {
-    versionId: 2692,
-    attribution: 'New American Standard Bible®, Copyright © 1960, 1971, 1977, 1995, 2020 by The Lockman Foundation. All rights reserved.',
   },
   BSB: {
     versionId: 3034,
@@ -18,14 +14,21 @@ export const TRANSLATIONS: Record<TranslationCode, { versionId: number; attribut
   },
 };
 
-export const TRANSLATION_CODES: TranslationCode[] = ['NIV', 'NASB', 'BSB'];
+export const TRANSLATION_CODES: TranslationCode[] = ['NIV', 'BSB'];
 const APP_KEY = (import.meta.env.PUBLIC_YOUVERSION_APP_KEY ?? '').trim();
 
-/** True when a YouVersion key is set, so NIV and NASB text can be shown on the page. */
+/** True when a YouVersion key is set, so NIV text can be shown on the page. */
 export const HAS_BIBLE_KEY = Boolean(APP_KEY);
 
+/** Translations opened on Bible Gateway from the switcher menu. */
+export const GATEWAY_TRANSLATIONS: { code: string; version: string }[] = [
+  ...(HAS_BIBLE_KEY ? [] : [{ code: 'NIV', version: 'NIVUK' }]),
+  { code: 'ESV', version: 'ESV' },
+  { code: 'CSB', version: 'CSB' },
+];
+
 export const getDefaultTranslation = (): TranslationCode => (APP_KEY ? 'NIV' : 'BSB');
-export const isTranslationCode = (v: unknown): v is TranslationCode => v === 'NIV' || v === 'NASB' || v === 'BSB';
+export const isTranslationCode = (v: unknown): v is TranslationCode => v === 'NIV' || v === 'BSB';
 
 export const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');

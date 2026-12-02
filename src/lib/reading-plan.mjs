@@ -144,10 +144,10 @@ export function entryLongDate(day) {
   return `${entryWeekday(day)} ${entry.dateLabel}`;
 }
 
-/** Bible Gateway address for one or more passages in the NIV (UK edition), e.g. "Genesis 1–2" becomes "Genesis 1-2". */
-export function bibleGatewayUrl(refs) {
+/** Bible Gateway address for one or more passages (defaults to NIVUK; also supports ESV, CSB, etc.). */
+export function bibleGatewayUrl(refs, version = 'NIVUK') {
   const list = (Array.isArray(refs) ? refs : [refs]).map(r => r.replace(/–/g, '-')).join('; ');
-  return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(list)}&version=NIVUK`;
+  return `https://www.biblegateway.com/passage/?search=${encodeURIComponent(list)}&version=${encodeURIComponent(version)}`;
 }
 
 const BOOK_NAMES_BY_LENGTH = Object.keys(BOOK_USFM).sort((a, b) => b.length - a.length);

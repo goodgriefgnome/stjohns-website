@@ -98,7 +98,7 @@ test('every passage in the schedule resolves to valid single-chapter USFM IDs', 
   }
 });
 
-test('bibleGatewayUrl joins passages with "; ", turns en dashes into hyphens and asks for NIVUK', () => {
+test('bibleGatewayUrl joins passages with "; ", turns en dashes into hyphens, and supports NIVUK, ESV, and CSB', () => {
   assert.equal(
     bibleGatewayUrl(['Genesis 1–2', 'Psalms 1', 'John 1:1–18']),
     'https://www.biblegateway.com/passage/?search=Genesis%201-2%3B%20Psalms%201%3B%20John%201%3A1-18&version=NIVUK',
@@ -106,5 +106,13 @@ test('bibleGatewayUrl joins passages with "; ", turns en dashes into hyphens and
   assert.equal(
     bibleGatewayUrl('1 Kings 17–18'),
     'https://www.biblegateway.com/passage/?search=1%20Kings%2017-18&version=NIVUK',
+  );
+  assert.equal(
+    bibleGatewayUrl(['Genesis 1–2', 'Psalms 1'], 'ESV'),
+    'https://www.biblegateway.com/passage/?search=Genesis%201-2%3B%20Psalms%201&version=ESV',
+  );
+  assert.equal(
+    bibleGatewayUrl(['Genesis 1–2', 'Psalms 1'], 'CSB'),
+    'https://www.biblegateway.com/passage/?search=Genesis%201-2%3B%20Psalms%201&version=CSB',
   );
 });

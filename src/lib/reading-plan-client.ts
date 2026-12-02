@@ -1,5 +1,6 @@
 import {
   escapeHtml,
+  GATEWAY_TRANSLATIONS,
   HAS_BIBLE_KEY,
   getDefaultTranslation,
   isTranslationCode,
@@ -102,10 +103,14 @@ export function initReadingPlan(root: HTMLElement): void {
     q('[data-trans-code]').textContent = trans;
     const transMenu = q<HTMLDetailsElement>('[data-trans-menu]');
     transMenu.open = false;
-    // With a YouVersion key the menu switches the text; without one it links to the day's readings in the NIV.
-    q('[data-trans-list]').innerHTML = HAS_BIBLE_KEY
+    // With a YouVersion key the menu switches NIV/BSB inline and links ESV/CSB out; without one it links NIV, ESV and CSB to Bible Gateway.
+    const inlineItems = HAS_BIBLE_KEY
       ? TRANSLATION_CODES.map(code => `<button type="button" data-pick-trans="${code}"><span>${code}</span><span aria-hidden="true">${code === trans ? '✓' : ''}</span></button>`).join('')
-      : `<a href="${escapeHtml(bibleGatewayUrl(readings))}" target="_blank" rel="noopener">NIV, on Bible Gateway ↗</a>`;
+      : '';
+    const gatewayItems = GATEWAY_TRANSLATIONS.map(
+      ({ code, version }) => `<a href="${escapeHtml(bibleGatewayUrl(readings, version))}" target="_blank" rel="noopener"><span>${code}, on Bible Gateway</span><span aria-hidden="true">↗</span></a>`,
+    ).join('');
+    q('[data-trans-list]').innerHTML = `${inlineItems}${gatewayItems}`;
     q('[data-heading]').textContent = isBm ? `Day ${entry.day}` : pastEnd ? 'Plan finished' : entry.dateLabel;
 
     const prevBtn = q<HTMLButtonElement>('[data-prev-btn]');
@@ -187,6 +192,10 @@ export function initReadingPlan(root: HTMLElement): void {
 
   root.addEventListener('click', e => {
     const t = e.target as Element;
+    if (t.closest('[data-trans-list] a')) {
+      q<HTMLDetailsElement>('[data-trans-menu]').open = false;
+      return;
+    }
     const transBtn = t.closest<HTMLButtonElement>('[data-pick-trans]');
     if (transBtn && isTranslationCode(transBtn.dataset.pickTrans)) {
       state.userTrans = transBtn.dataset.pickTrans;
