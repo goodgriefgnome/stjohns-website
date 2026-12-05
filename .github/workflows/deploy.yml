@@ -1,9 +1,16 @@
 name: Deploy to GitHub Pages
 
+run-name: ${{ inputs.reason || github.event.head_commit.message || 'Deploy' }}
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      reason:
+        description: Why this deploy was started (shown as the run's name)
+        type: string
+        required: false
 
 permissions:
   contents: read

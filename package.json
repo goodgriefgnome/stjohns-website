@@ -14,7 +14,8 @@
     "check-styles": "node scripts/check-styles.mjs",
     "preview": "astro preview",
     "test": "node --test \"tests/**/*.test.mjs\"",
-    "visual-diff": "node scripts/visual-diff.mjs"
+    "visual-diff": "node scripts/visual-diff.mjs",
+    "import:pco-events": "node scripts/import-pco-events/index.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "7.3.10",
@@ -24,6 +25,7 @@
     "@fortawesome/free-solid-svg-icons": "7.3.1",
     "@youversion/platform-core": "^3.0.0",
     "astro": "7.4.13",
+    "entities": "9.0.0",
     "mdast-util-directive": "3.2.1",
     "micromark-extension-directive": "4.0.0",
     "micromark-util-character": "2.1.1",

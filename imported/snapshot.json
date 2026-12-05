@@ -4,6 +4,6 @@
   "sources": {
     "pages": "https://www.stjohnsanglican.org.au",
     "sermons": "https://rss.stjohnsanglican.org.au/sermons",
-    "events": "https://calendar.stjohnsanglican.org.au/api/events"
+    "events": "https://api.planningcenteronline.com/calendar/v2"
   }
 }

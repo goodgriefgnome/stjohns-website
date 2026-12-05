@@ -1,4 +1,5 @@
 import { serviceTimeOn } from './church.mjs';
+import { mergeEventFiles } from './merge-events.mjs';
 import snapshot from '../../imported/snapshot.json';
 
 export interface Sermon {
@@ -37,6 +38,7 @@ export interface Event {
   registrationUrl: string | null;
   /** Church Center tags. "Featured" puts an event under Save the date on the home page. */
   tags?: string[];
+  imageUrl?: string | null;
 }
 
 export const sermons = Object.entries(import.meta.glob<Sermon>('../../imported/sermons/*.json', { eager: true, import: 'default' }))
@@ -47,8 +49,11 @@ export const sermons = Object.entries(import.meta.glob<Sermon>('../../imported/s
     return sermon;
   })
   .sort((a, b) => b.date.localeCompare(a.date));
-export const events = Object.values(import.meta.glob<Event>('../../imported/events/*.json', { eager: true, import: 'default' }))
-  .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+// Every imported/<source>-events.json file (one per calendar source) is merged into one list.
+const merged = mergeEventFiles(Object.entries(import.meta.glob<{ source: string; checkedAt: string; events: Event[] }>('../../imported/*-events.json', { eager: true, import: 'default' })));
+export const events: Event[] = merged.events;
+/** When each source's calendar was last read, keyed by source, e.g. { pco: "2026-12-05T03:00:12+11:00" }. */
+export const eventsCheckedAt: Record<string, string> = merged.checkedAt;
 
 const date = new Intl.DateTimeFormat('en-AU', { dateStyle: 'long', timeZone: snapshot.timezone });
 export const displayDate = (value: string) => date.format(new Date(value.length === 10 ? value + 'T00:00:00Z' : value));
